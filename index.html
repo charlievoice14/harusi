@@ -223,6 +223,13 @@ table.t th{color:var(--mut);font-weight:600}
 .toast{color:#0e1f3a}
 .att .mk{box-shadow:0 0 8px currentColor}
 @media (min-width:900px){.rail{backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:var(--shadow),inset 0 1px 0 var(--hl)}.rail button.on{border:1px solid rgba(160,205,255,.45);box-shadow:0 0 22px var(--acc-glow)}}
+/* WhatsApp preview & chat */
+.wa-card{background:var(--card-hi);border:1px solid var(--line);border-radius:14px 14px 14px 4px;padding:12px 14px;white-space:pre-line;font-size:14px;line-height:1.5}
+.wa-btns{display:grid;gap:6px;margin-top:6px}
+.wa-btn{text-align:center;padding:9px;border-radius:12px;background:var(--card-hi);border:1px solid var(--line);color:var(--link);font-weight:600;font-size:14px}
+.bub{max-width:86%;padding:9px 12px;border-radius:14px;margin:7px 0;white-space:pre-line;font-size:14px;line-height:1.45;width:fit-content}
+.bub.in{background:var(--card-hi);border:1px solid var(--line);border-bottom-left-radius:4px}
+.bub.out{margin-left:auto;background:linear-gradient(180deg,#22935c,#177048);color:#fff;border-bottom-right-radius:4px}
 @media print{.nav,.rail,.fab,.top .ibtn{display:none}body{background:#fff;color:#000}}
 </style>
 </head>
@@ -288,8 +295,8 @@ const VMAP={Venue:'Venue',Catering:'Food','Wedding cake':'Food',Photography:'Pho
 const METHODS=['Cash','Bank','Mobile money','Other'];
 const PROVIDERS=['M-Pesa','Airtel Money','Tigo Pesa','HaloPesa','Bank transfer','Cash in hand'];
 const FOLDERS=['Contracts','Receipts','Quotes','Guest lists','Programs','Invitations','Payment records','Important','Images'];
-const CHANNELS=['WhatsApp','SMS','Email','Push'];
-const MSTAT=['Draft','Scheduled','Sent','Delivered','Failed'];
+const CHANNELS=['WhatsApp','In-app only'];
+const MSTAT=['Draft','Scheduled','Manual','Sent','Partly sent','Failed'];
 const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 
 const MODS=[['home','Home','home'],['tasks','Tasks','list'],['timeline','Timeline','cal'],['guests','Guests','users'],['seating','Seating','table'],['team','Contacts & team','phone'],['messages','Messages','msg'],['budget','Budget','wallet'],['contributions','Contributions','coins'],['vendors','Vendors','store'],['program','Wedding program','mic'],['meetings','Meetings','clock'],['committees','Committees','flag'],['reminders','Reminders','alarm'],['documents','Documents','file'],['reports','Reports','chart'],['day','Wedding day mode','sun'],['emergency','Emergency contacts','sos'],['profile','Wedding profile','ring'],['rsvp','RSVP page','heart'],['settings','Settings & access','gear']];
@@ -303,7 +310,7 @@ Committee:['home','tasks','timeline','program','meetings','committees','day','em
 Vendor:['program','day','meetings','emergency'],Guest:['rsvp']};
 
 /* ============ state & storage ============ */
-const LISTS=['tasks','guests','contacts','vendors','categories','expenses','income','contributions','payments','meetings','messages','templates','program','tables','documents','reminders','committees','audit','notifs'];
+const LISTS=['tasks','guests','contacts','vendors','categories','expenses','income','contributions','payments','meetings','messages','templates','program','tables','documents','reminders','committees','audit','notifs','inbox'];
 const OBJS=['profile','access'];
 const S={};LISTS.forEach(k=>S[k]=[]);OBJS.forEach(k=>S[k]={});
 const UI={tStat:'Open',tCat:'',tWho:'',tPri:'',tSort:'due',q:'',gR:'All',gSide:'',tl:'week',bud:'overview',msg:'outbox',rep:'budget',folder:'All',dayPreview:false,cSt:'All'};
@@ -378,10 +385,10 @@ const E={
  program:{label:'Program item',nameKey:'activity',fields:[{k:'time',label:'Time',type:'time',req:1},{k:'duration',label:'Duration (min)',type:'number'},{k:'activity',label:'Activity',req:1,full:1},{k:'location',label:'Location'},{k:'owner',label:'Person responsible',type:'ref',ref:'contacts'},{k:'notes',label:'Notes',type:'textarea'},{k:'done',label:'Done',type:'check'}],defaults:{duration:30}},
  tables:{label:'Table',fields:[{k:'name',label:'Table name / number',req:1},{k:'capacity',label:'Seats',type:'number',req:1},{k:'shape',label:'Shape',type:'select',options:['Round','Long']},{k:'notes',label:'Notes'}],defaults:{capacity:10,shape:'Round'}},
  documents:{label:'Document',fields:[{k:'name',label:'Name',req:1,full:1},{k:'folder',label:'Folder',type:'select',options:FOLDERS,req:1},{k:'vendor',label:'Related vendor',type:'ref',ref:'vendors'},{k:'notes',label:'Notes',type:'textarea'}],defaults:{folder:'Contracts'}},
- reminders:{label:'Reminder',nameKey:'title',fields:[{k:'title',label:'Title',req:1,full:1},{k:'message',label:'Message',type:'textarea',req:1},{k:'channel',label:'Send via',type:'select',options:CHANNELS,req:1},{k:'audience',label:'Send to',type:'select',options:['Only me',...GROUPS],req:1},
-  {k:'schedule',label:'Repeats',type:'select',options:['Once','Daily','Weekly'],req:1},{k:'date',label:'Date (for once)',type:'date'},{k:'day',label:'Day (for weekly)',type:'select',options:DAYS},{k:'time',label:'Time',type:'time',req:1},{k:'active',label:'Active',type:'check'}],defaults:{channel:'Push',audience:'Only me',schedule:'Once',active:true,time:'08:00'}},
+ reminders:{label:'Reminder',nameKey:'title',fields:[{k:'title',label:'Title',req:1,full:1},{k:'message',label:'Message',type:'textarea',req:1},{k:'audience',label:'Send to',type:'select',options:['Only me',...GROUPS],req:1},{k:'channel',label:'How',type:'select',options:CHANNELS,req:1},
+  {k:'schedule',label:'Repeats',type:'select',options:['Once','Daily','Weekly'],req:1},{k:'date',label:'Date (for once)',type:'date'},{k:'day',label:'Day (for weekly)',type:'select',options:DAYS},{k:'time',label:'Time',type:'time',req:1},{k:'active',label:'Active',type:'check'}],defaults:{channel:'WhatsApp',audience:'Only me',schedule:'Once',active:true,time:'08:00'}},
  committees:{label:'Committee',fields:[{k:'name',label:'Committee',req:1},{k:'leader',label:'Leader',type:'ref',ref:'contacts'},{k:'members',label:'Members',type:'refmulti',ref:'contacts'},{k:'budget',label:'Budget (TSh)',type:'money'},{k:'responsibilities',label:'Responsibilities',type:'textarea'},{k:'announcements',label:'Announcements',type:'textarea'},{k:'notes',label:'Notes',type:'textarea'}]},
- templates:{label:'Template',fields:[{k:'name',label:'Template name',req:1},{k:'body',label:'Message (use {name}, {bride}, {groom}, {date}, {balance})',type:'textarea',req:1}]}
+ templates:{label:'Saved text',fields:[{k:'name',label:'Template name',req:1},{k:'body',label:'Message (use {name}, {bride}, {groom}, {date}, {balance})',type:'textarea',req:1}]}
 };
 const labelOf=(k,x)=>x[(E[k]&&E[k].nameKey)||'name']||x.name||x.title||'';
 
@@ -406,6 +413,8 @@ function D(){
 }
 function attention(d){
   const out=[],t=d.t;
+  if(canFin())S.contributions.filter(c=>c.claim&&!c.claim.done).forEach(c=>out.push({lv:'warn',t:'Check payment: '+c.name,s:'Says they paid on WhatsApp'+(c.claim.ref?', ref '+c.claim.ref:''),go:'contributions'}));
+  const un=S.inbox.filter(e=>e.dir==='in'&&!e.read).length;if(un&&can('messages'))out.push({lv:'acc',t:un+' unread WhatsApp '+(un===1?'message':'messages'),s:'Messages › Inbox',go:'messages'});
   d.overdue.forEach(x=>out.push({lv:'bad',t:'Overdue: '+x.title,s:'Was due '+fmtD(x.due)+(x.assignee?', '+nameOf('contacts',x.assignee):''),col:'tasks',id:x.id}));
   if(canFin())d.dues.filter(p=>p.due&&p.due<=addDays(t,10)).forEach(p=>out.push({lv:p.due<t?'bad':'warn',t:(p.due<t?'Late payment: ':'Payment due: ')+p.title,s:money(p.amt)+' by '+fmtD(p.due),col:p.col,id:p.id}));
   d.meetings.filter(m=>m.date<=addDays(t,2)).forEach(m=>out.push({lv:'acc',t:'Meeting: '+m.title,s:fmtD(m.date)+' at '+m.time+(m.location?', '+m.location:''),col:'meetings',id:m.id}));
@@ -445,7 +454,7 @@ const sel=(key,label,opts)=>`<select class="inp" data-set="${key}" aria-label="$
 const searchBox=(ph)=>`<div class="search">${ic('search',18)}<input class="inp" id="q_in" data-input="q" value="${esc(UI.q)}" placeholder="${ph}" aria-label="${ph}"></div>`;
 const match=(x,...ks)=>!UI.q||ks.some(k=>String(x[k]||'').toLowerCase().includes(UI.q.toLowerCase()));
 const priPill=p=>`<span class="pill ${p==='Urgent'?'p-bad':p==='High'?'p-warn':p==='Medium'?'p-acc':''}">${esc(p)}</span>`;
-const stPill=s=>{const m={Scheduled:'p-warn',Cancelled:'p-bad',Confirmed:'p-ok',Declined:'p-bad',Maybe:'p-warn',Pending:'p-warn',Completed:'p-ok','In progress':'p-acc',Sent:'p-acc',Delivered:'p-ok',Failed:'p-bad',Scheduled:'p-warn',Booked:'p-acc','Deposit paid':'p-acc','Fully paid':'p-ok',Cancelled:'p-bad',Enquiry:'',Quoted:'p-warn'};return `<span class="pill ${m[s]||''}">${esc(s)}</span>`};
+const stPill=s=>{const m={Manual:'p-warn','Partly sent':'p-warn',Scheduled:'p-warn',Cancelled:'p-bad',Confirmed:'p-ok',Declined:'p-bad',Maybe:'p-warn',Pending:'p-warn',Completed:'p-ok','In progress':'p-acc',Sent:'p-acc',Delivered:'p-ok',Failed:'p-bad',Scheduled:'p-warn',Booked:'p-acc','Deposit paid':'p-acc','Fully paid':'p-ok',Cancelled:'p-bad',Enquiry:'',Quoted:'p-warn'};return `<span class="pill ${m[s]||''}">${esc(s)}</span>`};
 
 /* ============ screens ============ */
 const SCREENS={};
@@ -506,8 +515,8 @@ const taskRow=x=>{const od=x.status!=='Completed'&&x.due&&x.due<today();
   return `<div class="row" data-a="edit" data-col="tasks" data-id="${x.id}"><button class="chk ${x.status==='Completed'?'on':''}" data-a="toggleTask" data-id="${x.id}" aria-label="Mark ${esc(x.title)} ${x.status==='Completed'?'not done':'done'}">${x.status==='Completed'?ic('check',14):''}</button>
   <div class="main"><div class="t" style="${x.status==='Completed'?'text-decoration:line-through;opacity:.6':''}">${esc(x.title)}</div><div class="s">${esc(x.category||'')}${x.assignee?', '+esc(nameOf('contacts',x.assignee)):''}${x.recurring&&x.recurring!=='Never'?', repeats '+x.recurring.toLowerCase():''}</div></div>
   <div class="end">${priPill(x.priority)}<div class="small" style="margin-top:4px;color:${od?'var(--bad)':'var(--mut)'};font-weight:${od?700:400}">${od?'Overdue, ':''}${fmtD(x.due)}</div></div></div>`};
-const meetRow=m=>`<div class="row" data-a="edit" data-col="meetings" data-id="${m.id}"><span class="av">${ic('cal',18)}</span><div class="main"><div class="t">${esc(m.title)}</div><div class="s">${fmtD(m.date)} at ${esc(m.time)}${m.location?', '+esc(m.location):''}</div></div>
-  ${can('messages')?`<button class="btn sm" data-a="meetRemind" data-id="${m.id}">${ic('send',15)} Remind</button>`:''}</div>`;
+const meetRow=m=>`<div class="row" data-a="edit" data-col="meetings" data-id="${m.id}"><span class="av">${ic('cal',18)}</span><div class="main"><div class="t">${esc(m.title)}</div><div class="s">${fmtD(m.date)} at ${esc(m.time)}${m.location?', '+esc(m.location):''}${(()=>{const A=Object.values(m.attend||{});return A.length?`, ✓ ${A.filter(x=>x.ans==='yes').length} coming, ✗ ${A.filter(x=>x.ans!=='yes').length} not`:''})()}</div></div>
+  ${can('messages')?`<button class="btn sm" data-a="meetRemind" data-id="${m.id}">${ic('msg',15)} Remind</button>`:''}</div>`;
 
 SCREENS.tasks=d=>{
   let L=S.tasks.filter(x=>match(x,'title','notes','category'));
@@ -559,7 +568,7 @@ SCREENS.guests=d=>{
    <button class="circ" data-a="ui" data-k="gR" data-v="Declined"><div><div class="v">${d.declined}</div><div class="l">Declined</div></div></button></div>
   <div class="card" style="margin:12px 0"><div class="grid g3 small" style="text-align:center"><div><b>${by('Bride')}</b><div class="muted">Bride's side</div></div><div><b>${by('Groom')}</b><div class="muted">Groom's side</div></div><div><b>${by('Both')}</b><div class="muted">Both</div></div></div>
   <div class="btns" style="margin-top:12px"><button class="btn sm" data-a="gImport">${ic('up',15)} Import CSV / Excel</button><button class="btn sm" data-a="gExport" data-f="csv">${ic('down',15)} CSV</button><button class="btn sm" data-a="gExport" data-f="xlsx">${ic('down',15)} Excel</button>
-  ${can('messages')?`<button class="btn sm" data-a="compose" data-group="Guests" data-tpl="RSVP reminder">${ic('send',15)} Ask for RSVPs</button>`:''}</div></div>
+  ${can('messages')?`<button class="btn sm" data-a="compose" data-kind="rsvp">${ic('msg',15)} Ask for RSVPs on WhatsApp</button>`:''}</div></div>
   <div class="fbar">${searchBox('Search guests')}</div>${chips('gR',['All',...RSVP])}<div class="fbar">${sel('gSide','Both sides',['Bride','Groom','Both'])}</div>
   ${L.length?L.map(g=>`<div class="row" data-a="edit" data-col="guests" data-id="${g.id}"><span class="av">${initials(g.name)}</span><div class="main"><div class="t">${esc(g.name)}${(g.party||1)>1?` <span class="muted">+${g.party-1}</span>`:''}</div>
     <div class="s">${esc(g.side)} side, ${esc(g.relation||'')}${g.table?', '+esc(nameOf('tables',g.table)):''}${g.meal&&g.meal!=='Standard'?', '+esc(g.meal):''}</div></div><div class="end">${stPill(g.rsvp)}</div></div>`).join(''):empty('No guests here yet.','guests')}`;
@@ -590,18 +599,25 @@ SCREENS.emergency=d=>hdr('Emergency contacts','One tap to call')+`<div class="gr
 const bigCall=c=>`<a class="bigbtn" href="tel:${esc(c.phone||'')}"><span class="av">${ic('phone',20)}</span><span style="flex:1"><span style="display:block">${esc(c.name)}</span><span class="small muted" style="font-weight:500">${esc(c.role)}, ${esc(c.phone||'no number')}</span></span></a>`;
 
 SCREENS.messages=d=>{
-  const tab=UI.msg;
+  const tab=UI.msg,un=S.inbox.filter(e=>e.dir==='in'&&!e.read).length;
   let body='';
   if(tab==='outbox'){const L=[...S.messages].sort((a,b)=>(b.at||'')<(a.at||'')?-1:1);
-    const cnt=s=>S.messages.filter(m=>m.status===s).length;
-    body=`<div class="card" style="margin-bottom:12px"><div class="grid g3 small" style="text-align:center">${['Scheduled','Sent','Failed'].map(s=>`<div><b style="font-size:18px">${cnt(s)}</b><div class="muted">${s}</div></div>`).join('')}</div></div>`+
-    (L.length?L.map(m=>`<div class="row" data-a="msgOpen" data-id="${m.id}"><span class="av">${ic(m.channel==='Email'?'mail':m.channel==='Push'?'bell':'msg',18)}</span><div class="main"><div class="t">${esc(m.toLabel)}</div><div class="s">${esc(m.body)}</div></div>
-      <div class="end">${stPill(m.status)}<div class="small muted" style="margin-top:4px">${m.status==='Scheduled'?fmtD((m.scheduledAt||'').slice(0,10)):fmtD((m.at||'').slice(0,10))}</div></div></div>`).join(''):'<div class="card empty">No messages yet. Tap Compose to write one.</div>');}
-  if(tab==='templates')body=S.templates.map(t=>`<div class="row" data-a="edit" data-col="templates" data-id="${t.id}"><span class="av">${ic('file',18)}</span><div class="main"><div class="t">${esc(t.name)}</div><div class="s">${esc(t.body)}</div></div><button class="btn sm" data-a="compose" data-tpl="${esc(t.name)}">Use</button></div>`).join('')+`<div style="margin-top:10px"><button class="btn sm" data-a="add" data-col="templates">${ic('plus',15)} New template</button></div>`;
-  if(tab==='groups')body=GROUPS.map(g=>{const r=recipients(g);return `<div class="row" data-a="compose" data-group="${esc(g)}"><span class="av">${ic('users',18)}</span><div class="main"><div class="t">${esc(g)}</div><div class="s">${r.length} people: ${esc(r.slice(0,3).map(x=>x.name).join(', '))}${r.length>3?'…':''}</div></div>${ic('chev')}</div>`}).join('')+
-    S.committees.map(c=>{const r=recipients('committee:'+c.id);return `<div class="row" data-a="compose" data-group="committee:${c.id}"><span class="av">${ic('flag',18)}</span><div class="main"><div class="t">${esc(c.name)} committee</div><div class="s">${r.length} members</div></div>${ic('chev')}</div>`}).join('');
-  return hdr('Messages','Announcements, reminders and wedding-day instructions')+
-   `<div class="btns" style="margin-bottom:10px"><button class="btn pri" data-a="compose">${ic('send',17)} Compose</button></div>`+chips('msg',['outbox','templates','groups']).replace(/>outbox</,'>Outbox<').replace(/>templates</,'>Templates<').replace(/>groups</,'>Groups<')+body;
+    const n=f=>S.messages.filter(f).length;
+    body=`<div class="card" style="margin-bottom:12px"><div class="grid g3 small" style="text-align:center">${[['Scheduled',n(m=>m.status==='Scheduled')],['To send by hand',n(m=>m.status==='Manual')],['Problems',n(m=>['Failed','Partly sent'].includes(m.status))]].map(([l,c])=>`<div><b style="font-size:18px">${c}</b><div class="muted">${l}</div></div>`).join('')}</div></div>`+
+    (L.length?L.map(m=>{const rep=(m.to||[]).filter(r=>r.reply).length,rd=(m.to||[]).filter(r=>['read','replied'].includes(r.status)).length;
+      return `<div class="row" data-a="msgOpen" data-id="${m.id}"><span class="av">${ic(WA[m.kind]?WA[m.kind].icon:'msg',18)}</span><div class="main"><div class="t">${esc(m.toLabel)}</div><div class="s">${WA[m.kind]&&m.status!=='Draft'&&m.status!=='Scheduled'?`${rep} replied, ${rd} read`:esc(m.body)}</div></div>
+      <div class="end">${stPill(m.status)}<div class="small muted" style="margin-top:4px">${m.status==='Scheduled'?fmtD((m.scheduledAt||'').slice(0,10)):fmtD((m.at||'').slice(0,10))}</div></div></div>`}).join(''):'<div class="card empty">No messages yet. Tap Compose to send your first WhatsApp message.</div>');}
+  if(tab==='inbox'){const by={};S.inbox.forEach(e=>{(by[e.phone]=by[e.phone]||[]).push(e)});
+    const C=Object.entries(by).map(([p,L])=>{L.sort((a,b)=>a.at<b.at?-1:1);return {p,last:L[L.length-1],un:L.filter(e=>e.dir==='in'&&!e.read).length,name:(L.slice().reverse().find(e=>e.name&&e.dir==='in')||{}).name||('+'+p)}}).sort((a,b)=>a.last.at<b.last.at?1:-1);
+    body=(waReady()?'':`<div class="card small muted" style="margin-bottom:10px">Connect WhatsApp in Settings and every reply lands here automatically. Until then, record replies from each message in the Outbox.</div>`)+
+    (C.map(c=>`<div class="row" data-a="waConv" data-p="${esc(c.p)}"><span class="av">${initials(c.name.replace(/^\+/,''))||ic('users',16)}</span><div class="main"><div class="t">${esc(c.name)}</div><div class="s">${c.last.dir==='out'?'You: ':''}${esc(c.last.text)}</div></div>
+      <div class="end"><div class="small muted">${new Date(c.last.at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</div>${c.un?`<span class="pill p-ok" style="margin-top:4px">${c.un} new</span>`:''}</div></div>`).join('')||'<div class="card empty">No replies yet.</div>');}
+  if(tab==='templates')body=`<p class="small muted" style="margin-top:0">Reusable texts for announcements and wedding-day instructions.</p>`+S.templates.map(t=>`<div class="row" data-a="edit" data-col="templates" data-id="${t.id}"><span class="av">${ic('file',18)}</span><div class="main"><div class="t">${esc(t.name)}</div><div class="s">${esc(t.body)}</div></div><button class="btn sm" data-a="compose" data-kind="announce" data-tpl="${esc(t.name)}">Use</button></div>`).join('')+`<div style="margin-top:10px"><button class="btn sm" data-a="add" data-col="templates">${ic('plus',15)} New saved text</button></div>`;
+  if(tab==='groups')body=GROUPS.map(g=>{const r=recipients(g);return `<div class="row" data-a="compose" data-kind="announce" data-group="${esc(g)}"><span class="av">${ic('users',18)}</span><div class="main"><div class="t">${esc(g)}</div><div class="s">${r.length} people: ${esc(r.slice(0,3).map(x=>x.name).join(', '))}${r.length>3?'…':''}</div></div>${ic('chev')}</div>`}).join('')+
+    S.committees.map(c=>{const r=recipients('committee:'+c.id);return `<div class="row" data-a="compose" data-kind="announce" data-group="committee:${c.id}"><span class="av">${ic('flag',18)}</span><div class="main"><div class="t">${esc(c.name)} committee</div><div class="s">${r.length} members</div></div>${ic('chev')}</div>`}).join('');
+  return hdr('Messages',waReady()?'WhatsApp connected · replies update Harusi automatically':'WhatsApp · not connected yet (Settings)')+
+   `<div class="btns" style="margin-bottom:10px"><button class="btn pri" data-a="compose">${ic('msg',17)} Compose</button>${waReady()?`<button class="btn" data-a="waRefresh">${ic('down',16)} Check for replies</button>`:''}</div>
+   <div class="chips">${[['outbox','Outbox'],['inbox','Inbox'+(un?` (${un})`:'')],['templates','Saved texts'],['groups','Groups']].map(([k,l])=>`<button class="chip ${tab===k?'on':''}" data-a="ui" data-k="msg" data-v="${k}">${l}</button>`).join('')}</div>`+body;
 };
 
 SCREENS.budget=d=>{
@@ -644,10 +660,10 @@ SCREENS.contributions=d=>{
   `<div class="card"><div class="grid g3" style="text-align:center"><div class="stat"><div class="v">${short(d.pledged)}</div><div class="l">Pledged</div></div><div class="stat"><div class="v" style="color:var(--ok)">${short(d.contrib)}</div><div class="l">Received</div></div><div class="stat"><div class="v" style="color:var(--warn)">${short(d.pledged-d.contrib)}</div><div class="l">Outstanding</div></div></div>
   <div class="prog" style="margin-top:12px"><i style="width:${Math.min(100,pct)}%"></i></div><div class="small muted" style="margin-top:6px">${pct}% collected. ${Object.entries(byP).map(([k,v])=>esc(k)+' '+short(v)).join(', ')}</div>
   <div class="small muted" style="margin-top:6px">Payments are recorded by hand and are not verified automatically. Check references against your M-Pesa, Airtel Money, Tigo Pesa, HaloPesa or bank statements.</div>
-  <div class="btns" style="margin-top:10px">${can('messages')?`<button class="btn sm" data-a="compose" data-group="Contributors" data-tpl="Contribution reminder">${ic('send',15)} Remind those with balances</button>`:''}</div></div>
+  <div class="btns" style="margin-top:10px">${can('messages')?`<button class="btn sm" data-a="compose" data-kind="contribution">${ic('msg',15)} Remind those with balances on WhatsApp</button>`:''}</div></div>
   <div class="fbar" style="margin-top:12px">${searchBox('Search name, phone or reference')}</div>${chips('cSt',['All','Balance due','Nothing yet','Paid in full'])}
-  ${L.map(c=>`<div class="row" data-a="edit" data-col="contributions" data-id="${c.id}"><span class="av">${initials(c.name)}</span><div class="main"><div class="t">${esc(c.name)}</div><div class="s">${short(c.amount)} of ${short(c.expected)}${c.provider?', '+esc(c.provider):''}${c.ref?', '+esc(c.ref):''}</div></div>
-   <div class="end">${bal(c)>0?`<span class="pill p-warn">${short(bal(c))} left</span>`:'<span class="pill p-ok">Paid</span>'}<div style="margin-top:5px"><button class="btn sm" data-a="payContrib" data-id="${c.id}">Record</button></div></div></div>`).join('')||empty('No contributors match.','contributions')}`;
+  ${L.map(c=>`<div class="row" data-a="edit" data-col="contributions" data-id="${c.id}"><span class="av">${initials(c.name)}</span><div class="main"><div class="t">${esc(c.name)}</div><div class="s">${short(c.amount)} of ${short(c.expected)}${c.provider?', '+esc(c.provider):''}${c.ref?', '+esc(c.ref):''}${c.promise&&bal(c)>0?', '+esc(c.promise):''}</div></div>
+   <div class="end">${c.claim&&!c.claim.done?`<span class="pill p-warn" style="margin-bottom:4px">Says paid${c.claim.ref?': '+esc(c.claim.ref):''}</span><br>`:''}${bal(c)>0?`<span class="pill p-warn">${short(bal(c))} left</span>`:'<span class="pill p-ok">Paid</span>'}<div style="margin-top:5px"><button class="btn sm" data-a="payContrib" data-id="${c.id}">Record</button></div></div></div>`).join('')||empty('No contributors match.','contributions')}`;
 };
 
 SCREENS.vendors=d=>{
@@ -673,8 +689,8 @@ SCREENS.committees=d=>hdr('Committees',S.committees.length+' committees')+(S.com
   return `<div class="row" data-a="committee" data-id="${c.id}"><span class="av">${ic('flag',18)}</span><div class="main"><div class="t">${esc(c.name)}</div><div class="s">Led by ${esc(nameOf('contacts',c.leader)||'nobody yet')}, ${(c.members||[]).length} members, ${n} open tasks</div></div>${canFin()&&c.budget?`<div class="end b">${short(c.budget)}</div>`:''}</div>`}).join('')||empty('Create your first committee.','committees'));
 
 SCREENS.reminders=d=>hdr('Reminders','Scheduled and automatic')+
- `<div class="card" style="margin-bottom:12px"><div class="small muted">Scheduled reminders run while the app is open on any device. Messages to other people go out through the channel you choose once that provider is connected in Settings. Until then, they are logged as failed with a manual-send option.</div></div>`+
- (S.reminders.map(r=>`<div class="row" data-a="edit" data-col="reminders" data-id="${r.id}"><span class="av">${ic('alarm',18)}</span><div class="main"><div class="t">${esc(r.title)}</div><div class="s">${r.schedule==='Weekly'?'Every '+esc(r.day):r.schedule==='Daily'?'Every day':fmtD(r.date)} at ${esc(r.time)}, ${esc(r.channel)} to ${esc(r.audience)}</div></div><span class="pill ${r.active?'p-ok':''}">${r.active?'On':'Off'}</span></div>`).join('')||empty('No scheduled reminders.','reminders'))+
+ `<div class="card" style="margin-bottom:12px"><div class="small muted">Reminders run while Harusi is open on this phone. Reminders for “Only me” appear as notifications here. Reminders to a group go out on WhatsApp as an Announcement with a “Received” button: automatically once WhatsApp is connected in Settings, otherwise they wait in the Outbox for you to send by hand.</div></div>`+
+ (S.reminders.map(r=>`<div class="row" data-a="edit" data-col="reminders" data-id="${r.id}"><span class="av">${ic('alarm',18)}</span><div class="main"><div class="t">${esc(r.title)}</div><div class="s">${r.schedule==='Weekly'?'Every '+esc(r.day):r.schedule==='Daily'?'Every day':fmtD(r.date)} at ${esc(r.time)}, ${r.audience==='Only me'||r.channel==='In-app only'||r.channel==='Push'?'notification':'WhatsApp'} to ${esc(r.audience)}</div></div><span class="pill ${r.active?'p-ok':''}">${r.active?'On':'Off'}</span></div>`).join('')||empty('No scheduled reminders.','reminders'))+
  sec('Automatic reminders')+`<div class="card">${attention(d).map(a=>`<div class="att"><span class="mk" style="background:var(--${a.lv==='acc'?'acc-2':a.lv})"></span><div><div class="b">${esc(a.t)}</div><div class="small muted">${esc(a.s)}</div></div></div>`).join('')||'<div class="empty">Nothing to remind you about right now.</div>'}</div>`;
 
 SCREENS.documents=d=>{const L=S.documents.filter(x=>(UI.folder==='All'||x.folder===UI.folder)&&match(x,'name','notes'));
@@ -735,8 +751,7 @@ SCREENS.rsvp=d=>{const P=d.P;return `<div class="hero" style="margin:8px 0 16px;
   ${P.hashtag?`<p class="muted" style="text-align:center;margin-top:16px">${esc(P.hashtag)}</p>`:''}`};
 
 SCREENS.settings=d=>{const A=access();
-  const INT=[['WhatsApp Business (Meta Cloud API)','WHATSAPP_TOKEN, WHATSAPP_PHONE_NUMBER_ID','Group announcements, reminders, wedding-day instructions'],
-   ['Email (SMTP or SendGrid)','SMTP_HOST, SMTP_USER, SMTP_PASS or SENDGRID_API_KEY','Invitations, vendor correspondence'],['Mobile money (Selcom, AzamPay or M-Pesa API)','PAYMENT_API_KEY, PAYMENT_SECRET, CALLBACK_URL','Automatic verification of contributions'],
+  const INT=[['Mobile money (Selcom, AzamPay or M-Pesa API)','PAYMENT_API_KEY, PAYMENT_SECRET, CALLBACK_URL','Automatic verification of contributions'],
    ['Google Calendar','GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET','Two-way meeting sync (the .ics export works today)'],['Cloud storage (S3, Google Drive)','STORAGE_BUCKET, STORAGE_KEY','Files over 170 KB, such as full contracts'],['Push notifications (Firebase)','FCM_SERVER_KEY, VAPID keys','Alerts when the app is closed']];
   return hdr('Settings & access','')+`
   ${sec('You are viewing as')}<div class="card"><select class="inp" data-a2="setRole" aria-label="Role">${ROLES.map(r=>`<option value="${r}" ${r===ROLE?'selected':''}>${ROLE_LABEL[r]}</option>`).join('')}</select>
@@ -744,14 +759,15 @@ SCREENS.settings=d=>{const A=access();
   ${sec('Permissions')}<div class="card scroll-x"><table class="t"><thead><tr><th>Section</th>${ROLES.slice(1).map(r=>`<th>${r}</th>`).join('')}</tr></thead><tbody>
    ${MODS.map(m=>`<tr><td>${m[1]}</td>${ROLES.slice(1).map(r=>`<td><input type="checkbox" aria-label="${r} can open ${m[1]}" data-a2="perm" data-r="${r}" data-m="${m[0]}" ${(A[r]||[]).includes(m[0])?'checked':''} ${ROLE!=='Admin'?'disabled':''}></td>`).join('')}</tr>`).join('')}</tbody></table>
    <p class="small muted">Financial sections (Budget, Contributions) are hidden everywhere, including the home screen and reports, for roles without them.</p></div>
-  ${sec('Automatic SMS (Beem Africa)')}<div class="card">${(()=>{const c=SMSCFG.get();return `
-   <div class="btns" style="margin-bottom:10px">${smsReady()?'<span class="pill p-ok">Connected</span>':'<span class="pill p-warn">Not set up</span>'}</div>
-   <div class="form"><div class="fld full"><label for="sms_url">SMS gateway address (your Cloudflare Worker)</label><input id="sms_url" type="url" placeholder="https://harusi-sms.yourname.workers.dev" value="${esc(c.url||'')}"></div>
-   <div class="fld full"><label for="sms_tok">App token (the APP_TOKEN you set on the worker)</label><input id="sms_tok" type="password" autocomplete="off" value="${esc(c.token||'')}"></div>
-   <div class="fld"><label for="sms_test">Test phone number</label><input id="sms_test" type="tel" placeholder="07XX XXX XXX" value="${esc(c.test||'')}"></div>
-   <div class="fld" style="display:flex;align-items:flex-end"><div class="small muted" id="sms_out"></div></div>
-   <div class="btns full"><button class="btn pri sm" data-a="smsSave">Save</button><button class="btn sm" data-a="smsTest">${ic('send',15)} Send test SMS</button><button class="btn sm" data-a="smsBal">Check balance</button>${smsReady()?'<button class="btn sm bad" data-a="smsClear">Disconnect</button>':''}</div></div>
-   <p class="small muted" style="margin-bottom:0">These settings stay on this phone only. Your Beem API keys live on the worker, never in the app. ${Store.mode==='cloud'?'<b>Automatic SMS only works in the installed app, not inside claude.ai.</b>':''}</p>`})()}</div>
+  ${sec('WhatsApp')}<div class="card">${(()=>{const c=WACFG.get();return `
+   <div class="btns" style="margin-bottom:10px">${waReady()?'<span class="pill p-ok">Connected</span>':'<span class="pill p-warn">Not connected: messages are sent by hand</span>'}</div>
+   <div class="form"><div class="fld full"><label for="wa_url">Gateway address (your Cloudflare Worker)</label><input id="wa_url" type="url" placeholder="https://harusi-wa.yourname.workers.dev" value="${esc(c.url||'')}"></div>
+   <div class="fld full"><label for="wa_tok">App token (the APP_TOKEN you set on the worker)</label><input id="wa_tok" type="password" autocomplete="off" value="${esc(c.token||'')}"></div>
+   <div class="fld"><label for="wa_lang">Message language</label><select id="wa_lang"><option value="sw" ${waLang()==='sw'?'selected':''}>Kiswahili</option><option value="en" ${waLang()==='en'?'selected':''}>English</option></select></div>
+   <div class="fld"><label for="wa_test">Test phone number</label><input id="wa_test" type="tel" placeholder="07XX XXX XXX" value="${esc(c.test||'')}"></div>
+   <div class="btns full"><button class="btn pri sm" data-a="waSave">Save</button><button class="btn sm" data-a="waCheck">Check connection</button><button class="btn sm" data-a="waTemplates">Create message templates</button><button class="btn sm" data-a="waTest">${ic('send',15)} Send test</button>${waReady()?'<button class="btn sm bad" data-a="waClear">Disconnect</button>':''}</div>
+   <div class="full small" id="wa_out"></div></div>
+   <p class="small muted" style="margin-bottom:0">Every message type has its own reply buttons, and answers update Harusi by themselves (checked every 30 seconds while the app is open). These settings stay on this phone only; your Meta keys live on the gateway, never in the app. ${Store.mode==='cloud'?'<b>Automatic WhatsApp only works in the installed app, not inside claude.ai.</b>':''}</p>`})()}</div>
   ${sec('Integrations')}<div class="card"><p class="small muted" style="margin-top:0">Each integration sits behind an adapter in the <code>Integrations</code> module of this page. API keys must live on a small backend (for example a serverless function) as the environment variables listed, never in this page. Point each adapter’s <code>endpoint</code> at that backend to switch it on.</p>
    ${INT.map(([n,k,u])=>`<div class="att"><span class="mk" style="background:var(--warn)"></span><div><div class="b">${n} <span class="pill p-warn">Not connected</span></div><div class="small muted">${u}</div><div class="small">Keys: <code>${k}</code></div></div></div>`).join('')}</div>
   ${sec('Data & backup')}<div class="card"><p class="small" style="margin-top:0">Storage: <b>${Store.mode==='cloud'?'Shared cloud database, synced live across devices':'On this device only. Download a backup weekly and keep it in iCloud Drive.'}</b></p><div class="btns"><button class="btn sm" data-a="backup">${ic('down',15)} Download full backup (JSON)</button><button class="btn sm" data-a="restore">${ic('up',15)} Restore from backup</button>
@@ -759,88 +775,292 @@ SCREENS.settings=d=>{const A=access();
   ${sec('Database structure')}<div class="card"><p class="small muted" style="margin-top:0">Every record carries an id plus createdAt, createdBy, updatedAt and updatedBy. Financial changes are also written to the audit log.</p>
    ${Object.entries(E).map(([k,e])=>`<details style="margin:6px 0"><summary class="b">${e.label} <span class="muted small">(${k})</span></summary><div class="small muted" style="padding:6px 0 0 14px">${e.fields.map(f=>`${f.k}${f.req?'*':''}: ${f.type==='ref'?'→ '+f.ref:f.type==='refmulti'?'→ many '+f.ref:f.type||'text'}`).join('<br>')}</div></details>`).join('')}
    <details style="margin:6px 0"><summary class="b">Wedding <span class="muted small">(profile)</span></summary><div class="small muted" style="padding:6px 0 0 14px">bride, groom, date, engagement, venue, reception, ceremonyTime, receptionTime, theme, colors, hashtag, contact, totalBudget, photo</div></details>
-   <details style="margin:6px 0"><summary class="b">Messages, notifications, audit</summary><div class="small muted" style="padding:6px 0 0 14px">messages: channel, to[], toLabel, body, status (${MSTAT.join('/')}), scheduledAt, sentAt, error<br>notifs: text, at, read<br>audit: action, col, label, detail, who, at<br>files: binary content keyed by document id</div></details></div>`};
+   <details style="margin:6px 0"><summary class="b">Messages, notifications, audit</summary><div class="small muted" style="padding:6px 0 0 14px">messages: kind, lang, to[] (name, phone, ref, vars, status, wamid, reply), toLabel, body, status (${MSTAT.join('/')}), scheduledAt, sentAt, error<br>inbox: phone, name, text, dir (in/out), at, read<br>notifs: text, at, read<br>audit: action, col, label, detail, who, at<br>files: binary content keyed by document id</div></details></div>`};
 
-/* ============ messaging ============ */
-/* SMS gateway settings live only on this device (never synced, never in the code) */
-const SMSCFG={get(){try{return JSON.parse(localStorage.getItem('harusi:smscfg')||'{}')}catch(e){return {}}},set(v){try{localStorage.setItem('harusi:smscfg',JSON.stringify(v))}catch(e){}}};
-const smsReady=()=>{const c=SMSCFG.get();return !!(c.url&&c.token)};
-const gsm=t=>String(t).replace(/[\u2018\u2019]/g,"'").replace(/[\u201C\u201D]/g,'"').replace(/[\u2013\u2014]/g,'-').replace(/\u2026/g,'...').replace(/[^\n\r\x20-\x7E\u00A3\u00A5\u00E8\u00E9\u00F9\u00EC\u00F2\u00C7\u00D8\u00F8\u00C5\u00E5\u00C6\u00E6\u00DF\u00C9\u00A1\u00C4\u00D6\u00D1\u00DC\u00A7\u00BF\u00E4\u00F6\u00F1\u00FC\u00E0\u20AC]/g,'').replace(/[ \t]+/g,' ').replace(/ +([,.!?;:])/g,'$1').trim();
-async function smsApi(path,body){const c=SMSCFG.get();const r=await fetch(c.url.replace(/\/+$/,'')+path,{method:body?'POST':'GET',headers:{'Content-Type':'application/json','X-App-Token':c.token},body:body?JSON.stringify(body):undefined});
+/* ============ messaging: WhatsApp only ============ */
+/* Gateway settings live only on this device (never synced, never in the code) */
+const WACFG={get(){try{return JSON.parse(localStorage.getItem('harusi:wacfg')||'{}')}catch(e){return {}}},set(v){try{localStorage.setItem('harusi:wacfg',JSON.stringify(v))}catch(e){}}};
+const waReady=()=>{const c=WACFG.get();return !!(c.url&&c.token)};
+const waLang=()=>WACFG.get().lang==='en'?'en':'sw';
+async function waApi(path,body){const c=WACFG.get();const r=await fetch(c.url.replace(/\/+$/,'')+path,{method:body?'POST':'GET',headers:{'Content-Type':'application/json','X-App-Token':c.token},body:body?JSON.stringify(body):undefined});
   const j=await r.json().catch(()=>({}));return {r,j}}
-const Integrations={
-  whatsapp:{endpoint:'',label:'WhatsApp'},email:{endpoint:'',label:'Email'},push:{endpoint:'in-app',label:'Push'},
-  async sms(m){
-    const msgs=m.to.filter(r=>r.phone&&!r.done).map(r=>({to:tzPhone(r.phone),text:gsm(fill(m.body,r))})).filter(x=>/^255\d{9}$/.test(x.to)&&x.text);
-    if(!msgs.length)return {status:'Failed',error:'No valid Tanzanian phone numbers among the recipients (use 07XX XXX XXX or +255…).'};
-    const body={messages:msgs};const future=m.scheduledAt&&new Date(m.scheduledAt)>new Date();if(future)body.schedule=new Date(m.scheduledAt).toISOString();
-    try{const {r,j}=await smsApi('/send',body);
-      if(!r.ok||!j.ok)return {status:'Failed',provider:true,error:'SMS gateway: '+(j.error||('error '+r.status))};
-      const ok=new Set(j.accepted||[]);m.to.forEach(x=>{if(ok.has(tzPhone(x.phone)))x.done=true});
-      const bad=msgs.length-ok.size;
-      return {status:future?'Scheduled':'Sent',provider:true,error:bad?bad+' number(s) were rejected by the SMS provider.':''};
-    }catch(e){return {status:'Failed',provider:true,error:Store.mode==='cloud'?'Automatic SMS works in the installed app (GitHub Pages), not inside claude.ai.':'Could not reach the SMS gateway. Check the internet connection and the gateway address in Settings.'}}
-  },
-  async send(channel,msg){
-    const a=this[channel.toLowerCase()];
-    if(channel==='Push')return {status:'Delivered'};
-    if(channel==='SMS'){if(smsReady())return this.sms(msg);return {status:'Failed',error:'SMS gateway not set up yet. Add it in Settings › Integrations, or use “Send manually” below.'}}
-    if(!a||!a.endpoint)return {status:'Failed',error:`No ${channel} provider is connected yet. Use “Send manually” below, or connect one in Settings.`};
-    /* Real call: POST msg to your backend, which holds the keys. */
-    return {status:'Sent'};
-  }
+
+/* Each kind of message = one WhatsApp template with its own tap-to-reply buttons.
+   btn: [action, Kiswahili label, English label] (labels max 25 characters) */
+const WA={
+ rsvp:{label:'RSVP invitation',icon:'heart',who:'guests',tpl:'harusi_rsvp',
+   body:{sw:'Habari {{1}},\n\nUnakaribishwa kwenye harusi ya {{2}} itakayofanyika {{3}}, {{4}}.\n\nTafadhali thibitisha kama utahudhuria kwa kubofya kitufe hapa chini.',
+         en:'Hello {{1}},\n\nYou are invited to the wedding of {{2}} on {{3}} at {{4}}.\n\nPlease let us know if you will attend by tapping a button below.'},
+   ex:['Agnes','Neema & Baraka','Jumamosi, 23 Januari 2027, 11:00',"St. Joseph's Cathedral"],
+   btn:[['yes','Nitahudhuria','I will attend'],['no','Sitaweza kuja','Cannot make it'],['maybe','Bado sijajua','Not sure yet']],
+   hint:'Guests tap a button. A “yes” is followed by “How many people?”, and Harusi updates the guest list.'},
+ contribution:{label:'Contribution reminder',icon:'coins',who:'contributors',tpl:'harusi_mchango',
+   body:{sw:'Habari {{1}},\n\nAsante kwa kuchangia harusi ya {{2}}.\nAhadi yako: {{3}}\nUmeshalipa: {{4}}\nSalio: {{5}}\n\nUkishalipa, bofya "Nimelipa" ili kamati ya fedha ithibitishe.',
+         en:'Hello {{1}},\n\nThank you for supporting the wedding of {{2}}.\nYour pledge: {{3}}\nPaid so far: {{4}}\nBalance: {{5}}\n\nOnce you have paid, tap "I have paid" so the finance team can confirm it.'},
+   ex:['Richard','Neema & Baraka','TSh 500,000','TSh 200,000','TSh 300,000'],
+   btn:[['paid','Nimelipa','I have paid'],['later','Nitalipa baadaye','I will pay later'],['call','Nipigie simu','Please call me']],
+   hint:'“I have paid” asks for the transaction ID and flags it for you to verify. Nothing is recorded as paid until you confirm it.'},
+ meeting:{label:'Meeting reminder',icon:'cal',who:'meeting',tpl:'harusi_kikao',
+   body:{sw:'Habari {{1}},\n\nUnakumbushwa kikao: {{2}}\nLini: {{3}}\nWapi: {{4}}\n\nTafadhali thibitisha kama utahudhuria.',
+         en:'Hello {{1}},\n\nReminder of the meeting: {{2}}\nWhen: {{3}}\nWhere: {{4}}\n\nPlease confirm if you will attend.'},
+   ex:['Grace','Kikao cha kamati ya harusi','Jumanne, 15 Oktoba, 18:00','Mikocheni'],
+   btn:[['yes','Nitahudhuria','I will attend'],['no','Sitaweza','Cannot attend']],
+   hint:'Answers build the attendance list on the meeting.'},
+ task:{label:'Task reminder',icon:'list',who:'task',tpl:'harusi_kazi',
+   body:{sw:'Habari {{1}},\n\nUnakumbushwa kazi yako ya maandalizi ya harusi: {{2}}\nMuda wa mwisho: {{3}}\n\nTafadhali tujulishe hali ya kazi hii.',
+         en:'Hello {{1}},\n\nA reminder about your wedding task: {{2}}\nDeadline: {{3}}\n\nPlease let us know how it is going.'},
+   ex:['Peter','Kulipa amana ya mpambaji','Ijumaa, 10 Oktoba'],
+   btn:[['done','Nimemaliza','Done'],['progress','Inaendelea','In progress'],['help','Nahitaji msaada','I need help']],
+   hint:'“Done” ticks the task off. “I need help” asks what they need and puts it in your inbox.'},
+ announce:{label:'Announcement',icon:'msg',who:'any',tpl:'harusi_tangazo',free:1,
+   body:{sw:'Habari {{1}},\n\nUjumbe kutoka kamati ya harusi ya {{2}}:\n\n{{3}}\n\nBofya hapa chini kuthibitisha umepokea.',
+         en:'Hello {{1}},\n\nA message from the wedding committee of {{2}}:\n\n{{3}}\n\nTap below to confirm you received it.'},
+   ex:['Grace','Neema & Baraka','Kikao kijacho kitafanyika Jumamosi saa kumi jioni.'],
+   btn:[['ok','Nimepokea','Received']],
+   hint:'You see who confirmed they received it.'},
+ dayinfo:{label:'Wedding-day instructions',icon:'sun',who:'any',tpl:'harusi_siku',free:1,
+   body:{sw:'Habari {{1}},\n\nMaelekezo ya siku ya harusi:\n\n{{2}}\n\nKama una swali, bofya "Nina swali".',
+         en:'Hello {{1}},\n\nWedding-day instructions:\n\n{{2}}\n\nIf you have a question, tap "I have a question".'},
+   ex:['Kelvin','Fika saa 3:30 asubuhi ukiwa na tai ya bluu.'],
+   btn:[['ok','Nimepokea','Received'],['question','Nina swali','I have a question']],
+   hint:'Questions come straight into your inbox.'},
+ vendor:{label:'Vendor confirmation',icon:'store',who:'vendors',tpl:'harusi_huduma',free:1,
+   body:{sw:'Habari {{1}},\n\nTunathibitisha huduma ya {{2}} kwa harusi ya {{3}} tarehe {{4}}.\n\nMaelezo: {{5}}\n\nTafadhali thibitisha.',
+         en:'Hello {{1}},\n\nWe are confirming your {{2}} service for the wedding of {{3}} on {{4}}.\n\nDetails: {{5}}\n\nPlease confirm.'},
+   ex:['Winfrida','Venue','Neema & Baraka','Jumamosi, 23 Januari 2027','Ukumbi uwe wazi saa 2 asubuhi.'],
+   btn:[['confirm','Nimethibitisha','Confirmed'],['call','Tuongee kwa simu','Please call me']],
+   hint:'A confirmation is marked on the vendor.'}
 };
+const WA_ORDER=['rsvp','contribution','meeting','task','announce','dayinfo','vendor'];
+const firstName=n=>{const p=String(n||'').trim().split(/\s+/);return (p.find(w=>!/\.$/.test(w))||p[0]||'').trim()};
+const couple=lang=>{const P=S.profile;return [P.bride,P.groom].filter(Boolean).map(firstName).join(' & ')||(lang==='en'?'the couple':'maharusi')};
+const dLong=(s,lang)=>s?new Date(s+'T00:00').toLocaleDateString(lang==='en'?'en-GB':'sw-TZ',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'-';
+const dShort=(s,lang)=>s?new Date(s+'T00:00').toLocaleDateString(lang==='en'?'en-GB':'sw-TZ',{weekday:'long',day:'numeric',month:'long'}):'-';
+const validPhone=p=>{const d=tzPhone(p);return /^\d{10,15}$/.test(d)&&!(d.startsWith('255')&&d.length!==12)};
+function waVars(kind,r,x,lang){const P=S.profile,f=firstName(r.name)||'-';
+  switch(kind){
+   case 'rsvp':return [f,couple(lang),dLong(P.date,lang)+(P.ceremonyTime?', '+P.ceremonyTime:''),P.venue||'-'];
+   case 'contribution':{const c=find('contributions',r.ref)||{};const e=+c.expected||0,a=+c.amount||0;return [f,couple(lang),money(e),money(a),money(Math.max(0,e-a))]}
+   case 'meeting':{const m=find('meetings',r.ref)||{};return [f,m.title||'-',dShort(m.date,lang)+(m.time?', '+m.time:''),m.location||'-']}
+   case 'task':{const t=find('tasks',r.ref)||{};return [f,t.title||'-',t.due?dShort(t.due,lang):'-']}
+   case 'announce':return [f,couple(lang),fill(x.text||'',r)];
+   case 'dayinfo':return [f,fill(x.text||'',r)];
+   case 'vendor':{const v=find('vendors',r.ref)||{};return [f,v.category||'-',couple(lang),dLong(P.date,lang),fill(x.text||'',r)||v.contract||'-']}
+  }return [f]}
+const waRender=(kind,vars,lang)=>WA[kind].body[lang].replace(/\{\{(\d)\}\}/g,(_,n)=>vars[n-1]??'');
+const waBtns=(kind,lang)=>WA[kind].btn.map(b=>b[lang==='en'?2:1]);
+const waBtnLabel=(kind,action,lang)=>{const k=WA[kind];if(!k)return action;const b=k.btn.find(x=>x[0]===action);if(b)return b[lang==='en'?2:1];
+  if(String(action).startsWith('party:')){const n=+action.slice(6);return lang==='en'?(n===1?'Just me':n+' people'):(n===1?'Mimi peke yangu':'Watu '+n)}
+  if(String(action).startsWith('when:'))return {week:lang==='en'?'This week':'Wiki hii',next:lang==='en'?'Next week':'Wiki ijayo',month:lang==='en'?'End of the month':'Mwisho wa mwezi'}[action.slice(5)]||action;
+  return action};
+function waManualText(m,r){const lang=m.lang||'sw';const L=waBtns(m.kind,lang);
+  return waRender(m.kind,r.vars,lang)+'\n\n'+(lang==='en'?'Reply with a number:':'Jibu kwa namba:')+'\n'+L.map((l,i)=>`${i+1} - ${l}`).join('\n')}
+const waBubble=(text,btns)=>`<div class="wa-card">${esc(text)}<div class="small muted" style="margin-top:6px">Harusi</div></div><div class="wa-btns">${btns.map(b=>`<div class="wa-btn">↩ ${esc(b)}</div>`).join('')}</div>`;
+const waLabel=m=>{const k=WA[m.kind];let x='';if(m.kind==='meeting')x=' · '+nameOf('meetings',m.ref);if(m.kind==='task'&&m.to.length===1)x=' · '+nameOf('tasks',m.to[0].ref);
+  return `${k?k.label:'Message'}${x} · ${m.to.length} ${m.to.length===1?'person':'people'}`};
+
 function recipients(g){
   if(!g||g==='Only me')return [];
-  if(g==='Guests')return S.guests.filter(x=>x.phone||x.email).map(x=>({name:x.name,phone:x.phone,email:x.email,balance:''}));
+  if(g==='Guests')return S.guests.filter(x=>x.phone).map(x=>({name:x.name,phone:x.phone}));
   if(g==='Contributors')return S.contributions.filter(c=>(+c.expected)-(+c.amount||0)>0).map(c=>({name:c.name,phone:c.phone,balance:money((+c.expected)-(+c.amount||0))}));
-  if(g.startsWith('committee:')){const c=find('committees',g.slice(10));return c?(c.members||[]).map(id=>find('contacts',id)).filter(Boolean).map(x=>({name:x.name,phone:x.phone,email:x.email})):[]}
-  if(g==='Vendors')return [...S.vendors.filter(v=>v.phone).map(v=>({name:v.contact||v.name,phone:v.phone,email:v.email})),...S.contacts.filter(c=>(c.groups||[]).includes('Vendors')).map(x=>({name:x.name,phone:x.phone,email:x.email}))];
-  return S.contacts.filter(c=>(c.groups||[]).includes(g)).map(x=>({name:x.name,phone:x.phone,email:x.email}));
+  if(g.startsWith('committee:')){const c=find('committees',g.slice(10));return c?(c.members||[]).map(id=>find('contacts',id)).filter(Boolean).map(x=>({name:x.name,phone:x.phone})):[]}
+  if(g==='Vendors')return [...S.vendors.filter(v=>v.phone).map(v=>({name:v.contact||v.name,phone:v.phone})),...S.contacts.filter(c=>(c.groups||[]).includes('Vendors')).map(x=>({name:x.name,phone:x.phone}))];
+  return S.contacts.filter(c=>(c.groups||[]).includes(g)).map(x=>({name:x.name,phone:x.phone}));
 }
 const groupLabel=g=>g.startsWith('committee:')?nameOf('committees',g.slice(10))+' committee':g;
-const fill=(body,r)=>{const P=S.profile;return body.replace(/\{name\}/g,(r&&r.name||'').split(' ')[0]).replace(/\{bride\}/g,P.bride||'').replace(/\{groom\}/g,P.groom||'').replace(/\{date\}/g,P.date?fmtDL(P.date):'').replace(/\{balance\}/g,r&&r.balance||'')};
+const fill=(body,r)=>{const P=S.profile;return String(body||'').replace(/\{name\}/g,firstName(r&&r.name)).replace(/\{bride\}/g,P.bride||'').replace(/\{groom\}/g,P.groom||'').replace(/\{date\}/g,P.date?fmtDL(P.date):'').replace(/\{balance\}/g,r&&r.balance||'')};
+function peopleFor(group,ids){const out=group?recipients(group).map(p=>({name:p.name,phone:p.phone,ref:'',col:'',balance:p.balance||''})):[];
+  (ids||[]).forEach(v=>{const [t,id]=String(v).split(':');const x=find(t==='c'?'contacts':'guests',id);if(x)out.push({name:x.name,phone:x.phone,ref:'',col:''})});return out}
+function waTargets(kind,x){const w=WA[kind].who;let L=[];
+  if(w==='guests'){let G=S.guests;if(x.pick==='choose')G=G.filter(g=>(x.ids||[]).includes(g.id));else if(x.pick==='nc')G=G.filter(g=>g.rsvp==='Not contacted');else if(x.pick!=='all')G=G.filter(g=>['Not contacted','Invited','Pending','Maybe'].includes(g.rsvp));
+    L=G.map(g=>({name:g.name,phone:g.phone,ref:g.id,col:'guests'}))}
+  else if(w==='contributors'){let C=S.contributions;C=x.pick==='choose'?C.filter(c=>(x.ids||[]).includes(c.id)):C.filter(c=>(+c.expected||0)>(+c.amount||0));
+    L=C.map(c=>({name:c.name,phone:c.phone,ref:c.id,col:'contributions',balance:money(Math.max(0,(+c.expected||0)-(+c.amount||0)))}))}
+  else if(w==='meeting'){const m=find('meetings',x.ref);if(m)L=peopleFor(x.group,x.ids).map(p=>({...p,ref:m.id,col:'meetings'}))}
+  else if(w==='task'){const t0=today();let T=S.tasks.filter(t=>t.status!=='Completed'&&t.assignee);
+    T=x.ref==='overdue'?T.filter(t=>t.due&&t.due<t0):x.ref==='week'?T.filter(t=>t.due&&t.due<=addDays(t0,7)):T.filter(t=>t.id===x.ref);
+    L=T.map(t=>{const c=find('contacts',t.assignee);return c&&{name:c.name,phone:c.phone,ref:t.id,col:'tasks'}}).filter(Boolean)}
+  else if(w==='vendors'){let V=S.vendors.filter(v=>v.status!=='Cancelled');if(x.pick==='choose')V=V.filter(v=>(x.ids||[]).includes(v.id));L=V.map(v=>({name:v.contact||v.name,phone:v.phone,ref:v.id,col:'vendors'}))}
+  else L=peopleFor(x.group,x.ids);
+  const seen=new Set();return L.filter(r=>{const k=tzPhone(r.phone)+'|'+(r.ref||'');if(seen.has(k))return false;seen.add(k);return true})}
+
+/* ---------- compose ---------- */
+let CX={};
 function compose(pre={}){
+  const kind=WA[pre.kind]?pre.kind:'announce';
   const tpl=pre.tpl?S.templates.find(t=>t.name===pre.tpl):null;
+  CX={kind,pick:pre.pick||'',ids:pre.ids||[],ref:pre.ref||'',group:pre.group||'',text:pre.text||(tpl?tpl.body:''),at:''};
+  if(pre.ind)CX.ids=[pre.ind];
+  if(kind==='meeting'){if(!CX.ref){const up=S.meetings.filter(m=>m.date>=today()).sort((a,b)=>(a.date+a.time)<(b.date+b.time)?-1:1)[0];CX.ref=up?up.id:''}
+    if(!CX.group){const m=find('meetings',CX.ref);CX.group=m?(m.committee?'committee:'+m.committee:(m.participants||[])[0]||'Wedding committee'):'Wedding committee'}}
+  if(kind==='task'&&!CX.ref)CX.ref='overdue';
+  if((kind==='announce'||kind==='dayinfo')&&!CX.group&&!CX.ids.length)CX.group='Wedding committee';
+  drawCompose();
+}
+function readCX(){const v=id=>{const el=document.getElementById(id);return el?el.value:null};
+  CX.pick=v('cx_pick')??CX.pick;CX.ref=v('cx_ref')??CX.ref;CX.group=v('cx_group')??CX.group;CX.text=v('cx_text')??CX.text;CX.at=v('cx_at')??CX.at;
+  const boxes=document.querySelectorAll('[name=cx_ids]');if(boxes.length)CX.ids=[...boxes].filter(b=>b.checked).map(b=>b.value)}
+function drawCompose(){const k=WA[CX.kind];
   const groups=[...GROUPS,...S.committees.map(c=>'committee:'+c.id)];
   const people=[...S.contacts.map(c=>['c:'+c.id,c.name+' ('+c.role+')']),...S.guests.map(g=>['g:'+g.id,g.name+' (guest)'])];
-  sheet(`<div class="hd"><h3 style="flex:1">New message</h3><button class="ibtn" data-a="close" aria-label="Close">${ic('x')}</button></div>
-  <div class="form" id="mf">
-   <div class="fld"><label for="m_ch">Send via</label><select id="m_ch">${CHANNELS.map(c=>`<option>${c}</option>`).join('')}</select></div>
-   <div class="fld"><label for="m_kind">Type</label><select id="m_kind">${['Announcement','Reminder','Task notification','Payment reminder','Meeting reminder','Wedding-day instructions','Individual'].map(c=>`<option ${pre.kind===c?'selected':''}>${c}</option>`).join('')}</select></div>
-   <div class="fld full"><label for="m_to">To a group</label><select id="m_to"><option value="">Choose a group</option>${groups.map(g=>`<option value="${esc(g)}" ${pre.group===g?'selected':''}>${esc(groupLabel(g))} (${recipients(g).length})</option>`).join('')}</select></div>
-   <div class="fld multi"><label>Or to individuals</label><div class="opts">${people.map(([v,l])=>`<label><input type="checkbox" name="m_ind" value="${v}" ${pre.ind===v?'checked':''}>${esc(l)}</label>`).join('')}</div></div>
-   <div class="fld full"><label for="m_tpl">Template</label><select id="m_tpl"><option value="">None</option>${S.templates.map(t=>`<option ${tpl&&tpl.id===t.id?'selected':''}>${esc(t.name)}</option>`).join('')}</select></div>
-   <div class="fld full"><label for="m_body">Message</label><textarea id="m_body" rows="5">${esc(pre.body||(tpl?tpl.body:''))}</textarea><div class="small muted">{name} becomes each person’s first name. SMS: 160 characters per part; emojis are removed. ${smsReady()?'SMS sends automatically.':'SMS gateway not set up yet.'}</div></div>
-   <div class="fld full"><label for="m_at">Schedule for later (optional)</label><input id="m_at" type="datetime-local"></div>
-   <div class="err full" id="m_err"></div>
-   <div class="btns full"><button class="btn pri" data-a="msgSend">${ic('send',16)} Send</button><button class="btn" data-a="msgSend" data-draft="1">Save draft</button></div></div>`);
-  $('#m_tpl').onchange=e=>{const t=S.templates.find(x=>x.name===e.target.value);if(t)$('#m_body').value=t.body};
+  const sel=(id,label,opts,val)=>`<div class="fld full"><label for="${id}">${label}</label><select id="${id}">${opts.map(([v,l])=>`<option value="${esc(v)}" ${String(v)===String(val)?'selected':''}>${esc(l)}</option>`).join('')}</select></div>`;
+  const check=(label,L)=>`<div class="fld multi"><label>${label}</label><div class="opts">${L.map(([v,l])=>`<label><input type="checkbox" name="cx_ids" value="${esc(v)}" ${CX.ids.includes(v)?'checked':''}>${esc(l)}</label>`).join('')||'<span class="small muted">Nobody to choose yet.</span>'}</div></div>`;
+  const groupSel=sel('cx_group','To a group',[['','No group'],...groups.map(g=>[g,groupLabel(g)+' ('+recipients(g).length+')'])],CX.group);
+  let who='';
+  if(k.who==='guests')who=sel('cx_pick','Which guests',[['pending','Guests who have not replied'],['nc','Guests not contacted yet'],['all','All guests'],['choose','Choose guests…']],CX.pick||'pending')+(CX.pick==='choose'?check('Guests',S.guests.map(g=>[g.id,g.name+' · '+g.rsvp])):'');
+  else if(k.who==='contributors')who=sel('cx_pick','Which contributors',[['bal','Everyone with a balance'],['choose','Choose contributors…']],CX.pick||'bal')+(CX.pick==='choose'?check('Contributors',S.contributions.map(c=>[c.id,c.name+' · balance '+short(Math.max(0,(+c.expected||0)-(+c.amount||0)))])):'');
+  else if(k.who==='meeting'){const M=[...S.meetings].sort((a,b)=>(a.date+a.time)<(b.date+b.time)?1:-1);
+    who=(M.length?sel('cx_ref','Meeting',M.map(m=>[m.id,m.title+' · '+fmtD(m.date)+' '+m.time]),CX.ref):'<div class="fld full small muted">Add a meeting in Meetings first.</div>')+groupSel+check('Also send to',people)}
+  else if(k.who==='task')who=sel('cx_ref','Which tasks',[['overdue','All overdue tasks (each person gets their own)'],['week','All tasks due in the next 7 days'],...S.tasks.filter(t=>t.status!=='Completed'&&t.assignee).map(t=>[t.id,t.title+' · '+nameOf('contacts',t.assignee)])],CX.ref);
+  else if(k.who==='vendors')who=sel('cx_pick','Which vendors',[['all','All active vendors'],['choose','Choose vendors…']],CX.pick||'all')+(CX.pick==='choose'?check('Vendors',S.vendors.filter(v=>v.status!=='Cancelled').map(v=>[v.id,v.name+' · '+v.category])):'');
+  else who=groupSel+check('Or to individuals',people);
+  const textFld=k.free?`<div class="fld full"><label for="cx_text">${CX.kind==='vendor'?'Details to confirm':'Message'}</label>${S.templates.length&&CX.kind!=='vendor'?`<select id="cx_tpl" style="margin-bottom:8px" aria-label="Saved texts"><option value="">Use a saved text…</option>${S.templates.map(t=>`<option>${esc(t.name)}</option>`).join('')}</select>`:''}
+    <textarea id="cx_text" rows="4" placeholder="${CX.kind==='vendor'?'e.g. Setup from 08:00, 400 chairs, balance due 9 January':'Write your message'}">${esc(CX.text)}</textarea><div class="small muted">{name} becomes each person’s first name.</div></div>`:'';
+  sheet(`<div class="hd"><h3 style="flex:1">New WhatsApp message</h3><button class="ibtn" data-a="close" aria-label="Close">${ic('x')}</button></div>
+  <div class="form" id="cx">
+   <div class="fld full"><label>What are you sending?</label><div class="chips" style="flex-wrap:wrap">${WA_ORDER.map(key=>`<button type="button" class="chip ${CX.kind===key?'on':''}" data-cx-kind="${key}">${WA[key].label}</button>`).join('')}</div>
+     <div class="small muted" style="margin-top:4px">${esc(k.hint)}</div></div>
+   ${who}${textFld}
+   <div class="fld full"><label>Preview</label><div id="cx_prev"></div></div>
+   <div class="fld full"><label for="cx_at">Send later (optional)</label><input id="cx_at" type="datetime-local" value="${esc(CX.at)}"></div>
+   <div class="err full" id="m_err" role="alert"></div>
+   <div class="btns full"><button class="btn pri" data-a="msgSend">${ic('send',16)} ${waReady()?'Send on WhatsApp':'Prepare for WhatsApp'}</button><button class="btn" data-a="msgSend" data-draft="1">Save draft</button></div></div>`);
+  cxPreview();
+  const f=$('#cx');
+  f.addEventListener('click',e=>{const b=e.target.closest('[data-cx-kind]');if(b){readCX();compose({kind:b.dataset.cxKind,text:CX.text})}});
+  f.addEventListener('change',e=>{const id=e.target.id;
+    if(id==='cx_tpl'){const t=S.templates.find(x=>x.name===e.target.value);if(t)$('#cx_text').value=t.body}
+    readCX();
+    if(id==='cx_ref'&&CX.kind==='meeting'){const m=find('meetings',CX.ref);if(m)CX.group=m.committee?'committee:'+m.committee:(m.participants||[])[0]||CX.group}
+    if(id==='cx_pick'||(id==='cx_ref'&&CX.kind==='meeting'))drawCompose();else cxPreview()});
+  f.addEventListener('input',e=>{if(e.target.id==='cx_text'){readCX();cxPreview()}});
 }
-async function msgSend(draft){
-  const ch=$('#m_ch').value,g=$('#m_to').value,body=$('#m_body').value.trim(),at=$('#m_at').value;
-  const ind=[...document.querySelectorAll('[name=m_ind]:checked')].map(i=>{const [t,id]=i.value.split(':');const x=find(t==='c'?'contacts':'guests',id);return x&&{name:x.name,phone:x.phone,email:x.email}}).filter(Boolean);
-  const to=[...recipients(g),...ind];
-  if(!body)return $('#m_err').textContent='Write a message first.';
-  if(!to.length&&ch!=='Push')return $('#m_err').textContent='Choose a group or at least one person.';
-  const m={id:uid(),at:new Date().toISOString(),channel:ch,kind:$('#m_kind').value,to:to.map(r=>({...r,done:false})),toLabel:g?groupLabel(g)+(ind.length?' +'+ind.length:''):ind.map(x=>x.name).join(', ')||'Only me',body,status:'Draft'};
-  if(!draft){if(at&&new Date(at)>new Date()){m.scheduledAt=at;if(ch==='SMS'&&smsReady()){const r=await Integrations.send(ch,m);m.status=r.status;m.error=r.error||'';m.providerScheduled=r.status==='Scheduled'}else m.status='Scheduled'}else{const r=await Integrations.send(ch,m);m.status=r.status;m.error=r.error||'';m.sentAt=new Date().toISOString();if(ch==='Push')notify(body)}}
+function cxPreview(){const el=$('#cx_prev');if(!el)return;const lang=waLang();
+  const T=waTargets(CX.kind,CX),valid=T.filter(r=>validPhone(r.phone));const s=valid[0]||T[0]||{name:lang==='en'?'Agnes':'Agnes',ref:''};
+  el.innerHTML=waBubble(waRender(CX.kind,waVars(CX.kind,s,CX,lang),lang),waBtns(CX.kind,lang))+
+   `<div class="small muted" style="margin-top:8px">Goes to <b>${valid.length}</b> ${valid.length===1?'person':'people'}${T.length-valid.length?`; ${T.length-valid.length} skipped (no valid phone number)`:''}. ${waReady()?'Replies update Harusi automatically.':'WhatsApp is not connected yet, so you will send each one from your own WhatsApp and record replies with a tap.'}</div>`}
+
+async function msgSend(draft){readCX();const k=WA[CX.kind],lang=waLang(),err=t=>{$('#m_err').textContent=t};
+  if(k.free&&!CX.text.trim())return err(CX.kind==='vendor'?'Write the details to confirm.':'Write the message first.');
+  if(CX.kind==='meeting'&&!find('meetings',CX.ref))return err('Choose a meeting first (add one in Meetings).');
+  const T=waTargets(CX.kind,CX),valid=T.filter(r=>validPhone(r.phone));
+  if(!valid.length)return err(T.length?'None of these people has a valid phone number.':'Nobody to send to yet. Choose a group or people.');
+  const m={id:uid(),at:new Date().toISOString(),channel:'WhatsApp',kind:CX.kind,lang,text:CX.text||'',ref:CX.ref||'',
+    to:valid.map(r=>({name:r.name,phone:r.phone,ref:r.ref||'',col:r.col||'',vars:waVars(CX.kind,r,CX,lang),status:'queued'})),skipped:T.length-valid.length,status:'Draft'};
+  m.toLabel=waLabel(m);m.body=waRender(m.kind,m.to[0].vars,lang);
+  if(!draft){if(CX.at&&new Date(CX.at)>new Date()){m.status='Scheduled';m.scheduledAt=CX.at}
+    else{const b=document.querySelector('#cx [data-a=msgSend]');if(b){b.disabled=true;b.textContent='Sending…'}await waDispatch(m)}}
   S.messages.push(m);Store.save('messages');close();UI.msg='outbox';
   if(ROUTE!=='messages')go('messages');else render();
-  toast(m.status==='Failed'?'Logged. Send it manually from the message.':m.status==='Scheduled'?'Scheduled':m.status==='Draft'?'Draft saved':'Sent');
-  if(m.status==='Failed')msgOpen(m.id);
+  toast({Sent:'Sent on WhatsApp','Partly sent':'Some messages did not go out',Failed:'Not sent',Manual:'Ready: send each one from WhatsApp',Scheduled:'Scheduled',Draft:'Draft saved'}[m.status]||m.status);
+  if(['Manual','Failed','Partly sent'].includes(m.status))msgOpen(m.id);
 }
+async function waDispatch(m){
+  if(!waReady()){m.status='Manual';m.error='';return m}
+  const k=WA[m.kind],todo=m.to.filter(r=>!r.wamid&&!['manual','replied'].includes(r.status));let ok=0,fail=0,last='';
+  for(let i=0;i<todo.length;i+=25){const chunk=todo.slice(i,i+25);
+    const body={messages:chunk.map(r=>({to:tzPhone(r.phone),template:k.tpl,lang:m.lang,params:r.vars,kind:m.kind,ref:r.ref||'-',msg:m.id,buttons:k.btn.map(b=>[m.kind,b[0],r.ref||'-',m.id].join('|'))}))};
+    try{const {r,j}=await waApi('/send',body);
+      if(!Array.isArray(j.results)){chunk.forEach(x=>{x.status='failed';x.error=j.error||('Gateway error '+r.status)});fail+=chunk.length;last=j.error||('Gateway error '+r.status);continue}
+      j.results.forEach((res,ix)=>{const x=chunk[ix];if(!x)return;if(res.ok){x.wamid=res.id;x.status='sent';x.error='';ok++}else{x.status='failed';x.error=res.error||'Not sent';fail++;last=x.error}})}
+    catch(e){chunk.forEach(x=>{x.status='failed';x.error='Could not reach the WhatsApp gateway'});fail+=chunk.length;last=Store.mode==='cloud'?'Automatic WhatsApp works in the installed app (GitHub Pages), not inside claude.ai.':'Could not reach the WhatsApp gateway. Check the internet connection and the gateway address in Settings.'}}
+  m.sentAt=new Date().toISOString();
+  const sentAll=m.to.every(x=>x.wamid||['manual','replied'].includes(x.status));
+  m.status=sentAll?'Sent':ok||m.to.some(x=>x.wamid)?'Partly sent':'Failed';m.error=fail?`${fail} not sent: ${last}`:'';return m}
+
+/* ---------- message detail ---------- */
+const R_ST={queued:['Not sent',''],manual:['Opened in WhatsApp','p-warn'],sent:['Sent','p-acc'],delivered:['Delivered','p-acc'],read:['Read','p-ok'],failed:['Failed','p-bad'],replied:['Replied','p-ok']};
+const rPill=s=>{const x=R_ST[s]||[s,''];return `<span class="pill ${x[1]}">${esc(x[0])}</span>`};
 function msgOpen(id){const m=find('messages',id);if(!m)return;
-  const link=r=>{const t=encodeURIComponent(fill(m.body,r));if(m.channel==='Email')return r.email?`mailto:${encodeURIComponent(r.email)}?subject=${encodeURIComponent('Wedding of '+(S.profile.bride||'')+' & '+(S.profile.groom||''))}&body=${t}`:'';
-    if(!r.phone)return '';return m.channel==='SMS'?`sms:${esc(r.phone)}?body=${t}`:`https://wa.me/${tzPhone(r.phone)}?text=${t}`};
-  sheet(`<div class="hd"><h3 style="flex:1">${esc(m.toLabel)}</h3><button class="ibtn" data-a="close" aria-label="Close">${ic('x')}</button></div>
-   <div class="btns" style="margin-bottom:10px">${stPill(m.status)}<span class="pill">${esc(m.channel)}</span><span class="pill">${esc(m.kind||'')}</span></div>
+  if(!WA[m.kind]){sheet(`<div class="hd"><h3 style="flex:1">${esc(m.toLabel||'Message')}</h3><button class="ibtn" data-a="close" aria-label="Close">${ic('x')}</button></div><div class="card" style="white-space:pre-line;margin-bottom:12px">${esc(m.body||'')}</div><button class="btn sm bad" data-a="msgDel" data-id="${m.id}">Delete</button>`);return}
+  const lang=m.lang||'sw',k=WA[m.kind],L=waBtns(m.kind,lang),ready=waReady();
+  const n=f=>m.to.filter(f).length;
+  const tally=k.btn.map((b,i)=>[L[i],n(r=>r.reply===b[0]||(b[0]==='yes'&&m.kind==='rsvp'&&String(r.reply||'').startsWith('party:'))||(b[0]==='later'&&String(r.reply||'').startsWith('when:')))]);
+  const canSend=ready&&['Draft','Scheduled','Failed','Partly sent','Manual'].includes(m.status)&&m.to.some(r=>!r.wamid&&!['manual','replied'].includes(r.status));
+  const link=r=>`https://wa.me/${tzPhone(r.phone)}?text=${encodeURIComponent(waManualText(m,r))}`;
+  sheet(`<div class="hd"><div style="flex:1"><h3>${esc(k.label)}</h3><div class="small muted">${esc(m.toLabel)}</div></div><button class="ibtn" data-a="close" aria-label="Close">${ic('x')}</button></div>
+   <div class="btns" style="margin-bottom:10px">${stPill(m.status)}<span class="pill">${lang==='en'?'English':'Kiswahili'}</span><span class="pill">${m.status==='Scheduled'?'Sends '+new Date(m.scheduledAt).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):fmtD((m.sentAt||m.at||'').slice(0,10))}</span></div>
    ${m.error?`<div class="card small" style="margin-bottom:10px;color:var(--warn)">${esc(m.error)}</div>`:''}
-   <div class="card" style="white-space:pre-line;margin-bottom:12px">${esc(fill(m.body,m.to[0]))}</div>
-   <div class="btns" style="margin-bottom:10px"><select class="inp" style="width:auto" data-a2="msgStatus" data-id="${m.id}" aria-label="Status">${MSTAT.map(s=>`<option ${s===m.status?'selected':''}>${s}</option>`).join('')}</select>
-   ${m.status==='Draft'||m.status==='Scheduled'||m.status==='Failed'?`<button class="btn sm pri" data-a="msgResend" data-id="${m.id}">Try sending now</button>`:''}<button class="btn sm bad" data-a="msgDel" data-id="${m.id}">Delete</button></div>
-   ${m.to.length&&m.channel!=='Push'?`<div class="b" style="margin:10px 0 6px">Send manually (${m.to.filter(r=>r.done).length}/${m.to.length} done)</div>`+m.to.map((r,i)=>{const l=link(r);return `<div class="row"><div class="main"><div class="t">${esc(r.name)}</div><div class="s">${esc(r.phone||r.email||'No contact details')}</div></div>
-     ${l?`<a class="btn sm ${r.done?'':'pri'}" href="${l}" target="_blank" rel="noopener" data-a="manualDone" data-id="${m.id}" data-i="${i}">${r.done?'Sent':'Open '+esc(m.channel)}</a>`:''}</div>`}).join(''):''}`)}
+   <div class="card" style="margin-bottom:10px"><div class="grid g3 small" style="text-align:center">
+     <div><b style="font-size:18px">${n(r=>['delivered','read','replied'].includes(r.status))}</b><div class="muted">Delivered</div></div>
+     <div><b style="font-size:18px">${n(r=>['read','replied'].includes(r.status))}</b><div class="muted">Read</div></div>
+     <div><b style="font-size:18px">${n(r=>r.reply)}</b><div class="muted">Replied</div></div></div>
+     <div class="small" style="margin-top:10px;display:flex;flex-wrap:wrap;gap:6px">${tally.map(([l,c])=>`<span class="pill p-acc">${esc(l)}: ${c}</span>`).join('')}<span class="pill">No reply: ${n(r=>!r.reply)}</span></div></div>
+   ${waBubble(waRender(m.kind,m.to[0].vars,lang),L)}
+   <div class="btns" style="margin:12px 0">${canSend?`<button class="btn pri sm" data-a="msgResend" data-id="${m.id}">${ic('send',15)} Send on WhatsApp now</button>`:''}<button class="btn sm bad" data-a="msgDel" data-id="${m.id}">Delete</button></div>
+   ${!ready?`<div class="card small muted" style="margin-bottom:10px">WhatsApp is not connected, so tap <b>Open WhatsApp</b> for each person. The message includes numbered reply options. When someone answers, tap their answer below and Harusi updates itself.</div>`:''}
+   <div class="b" style="margin:6px 0">People (${m.to.length})${m.skipped?` <span class="small muted">· ${m.skipped} skipped without a valid number</span>`:''}</div>
+   ${m.to.map((r,i)=>`<div class="row" style="flex-wrap:wrap"><div class="main"><div class="t">${esc(r.name)}</div><div class="s">${esc(r.phone||'')}${r.error?' · '+esc(r.error):''}</div></div>
+     <div class="end">${rPill(r.status)}${r.reply?`<div class="small" style="margin-top:4px;color:var(--ok);font-weight:600">↩ ${esc(waBtnLabel(m.kind,r.reply,lang))}</div>`:''}</div>
+     <div style="flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">${(!ready||r.status==='failed'||r.status==='manual')&&!r.wamid?`<a class="btn sm ${r.status==='manual'?'':'pri'}" href="${link(r)}" target="_blank" rel="noopener" data-a="manualDone" data-id="${m.id}" data-i="${i}">${ic('msg',14)} Open WhatsApp</a>`:''}
+       ${k.btn.map(b=>`<button class="chip" style="padding:5px 11px;font-size:12px" data-a="waRecord" data-id="${m.id}" data-i="${i}" data-act="${b[0]}" aria-label="Record ${esc(r.name)} replied ${esc(b[lang==='en'?2:1])}">${esc(b[lang==='en'?2:1])}</button>`).join('')}</div></div>`).join('')}`)}
+
+/* ---------- replies: apply what people answered ---------- */
+function waWho(p){for(const [col,lab] of [['guests','Guest'],['contacts','Contact'],['contributions','Contributor'],['vendors','Vendor']]){const x=S[col].find(r=>r.phone&&tzPhone(r.phone)===p);if(x)return {col,id:x.id,name:col==='vendors'?(x.contact||x.name):x.name,lab}}return null}
+function waApply(ev){const P=tzPhone(ev.phone||''),at=ev.at?new Date(+ev.at).toISOString():new Date().toISOString();
+  if(ev.kind==='status'){const order=['queued','manual','sent','delivered','read','replied'];
+    for(const m of S.messages)for(const r of m.to||[])if(r.wamid&&r.wamid===ev.wamid){if(ev.action==='failed'){r.status='failed';r.error=ev.error||'Not delivered'}else if(order.indexOf(ev.action)>order.indexOf(r.status))r.status=ev.action;return}
+    return}
+  const who=waWho(P);
+  if(ev.kind==='text'){const nm=(who&&who.name)||ev.name||('+'+P);S.inbox.push({id:uid(),at,phone:P,name:nm,text:ev.text||'',dir:'in',read:false});notify(`WhatsApp from ${nm}: ${String(ev.text||'').slice(0,60)}`,'messages');return}
+  const k=WA[ev.kind];if(!k)return;
+  const m=ev.msg&&ev.msg!=='-'?find('messages',ev.msg):null,lang=(m&&m.lang)||waLang();
+  const ref=ev.ref&&ev.ref!=='-'?ev.ref:'';
+  const r=m?(m.to||[]).find(x=>tzPhone(x.phone)===P&&(!ref||x.ref===ref)):null;
+  const nm=(r&&r.name)||(who&&who.name)||ev.name||('+'+P);
+  const isNote=ev.action==='note'||ev.action==='ref';
+  if(r&&!isNote){r.reply=ev.action;r.replyAt=at;r.status='replied'}
+  S.inbox.push({id:uid(),at,phone:P,name:nm,text:isNote?ev.text:'↩ '+waBtnLabel(ev.kind,ev.action,lang),dir:'in',read:!isNote,kind:ev.kind});
+  const by=(col)=>find(col,ref)||S[col].find(x=>x.phone&&tzPhone(x.phone)===P);
+  const stamp=x=>{x.updatedAt=at;x.updatedBy='WhatsApp'};
+  if(ev.kind==='rsvp'){const g=by('guests');if(!g)return;
+    if(ev.action==='yes'){g.rsvp='Confirmed';notify(`${g.name} will attend (WhatsApp)`,'guests')}
+    else if(ev.action==='no'){g.rsvp='Declined';notify(`${g.name} cannot attend (WhatsApp)`,'guests')}
+    else if(ev.action==='maybe'){g.rsvp='Maybe';notify(`${g.name} is not sure yet (WhatsApp)`,'guests')}
+    else if(ev.action.startsWith('party:')){const n=parseInt(ev.action.slice(6),10);if(n>0){g.party=n;g.rsvp='Confirmed';notify(`${g.name}: ${n} ${n===1?'person':'people'} attending`,'guests')}}
+    if(g.invite==='Not sent'||!g.invite)g.invite='Digital sent';stamp(g)}
+  else if(ev.kind==='contribution'){const c=by('contributions');if(!c)return;
+    if(ev.action==='paid'){c.claim={at,ref:(c.claim&&!c.claim.done&&c.claim.ref)||''};notify(`${c.name} says they have paid. Check it and record the payment.`,'contributions')}
+    else if(ev.action==='ref'){c.claim={...(c.claim||{}),at,ref:String(ev.text||'').trim().slice(0,40),done:false};notify(`${c.name} sent payment reference ${c.claim.ref}. Check it and record the payment.`,'contributions')}
+    else if(ev.action==='later'){c.promise=lang==='en'?'Will pay later':'Atalipa baadaye'}
+    else if(ev.action.startsWith('when:')){c.promise=waBtnLabel('contribution',ev.action,lang)}
+    else if(ev.action==='call'){S.tasks.push({id:uid(),title:`Call ${c.name} about their contribution`,category:'Finance',priority:'High',status:'Pending',due:today(),assignee:'',recurring:'Never',notes:'Asked on WhatsApp to be called. Phone: '+(c.phone||''),createdAt:at,createdBy:'WhatsApp'});notify(`${c.name} asked to be called`,'tasks')}
+    stamp(c)}
+  else if(ev.kind==='meeting'){const mt=find('meetings',ref);if(!mt)return;mt.attend={...(mt.attend||{}),[P]:{name:nm,ans:ev.action,at}};
+    notify(`${nm} ${ev.action==='yes'?'will attend':'cannot attend'}: ${mt.title}`,'meetings');stamp(mt)}
+  else if(ev.kind==='task'){const t=find('tasks',ref);if(!t)return;
+    if(ev.action==='done'&&t.status!=='Completed'){t.status='Completed';t.completedAt=at;repeatTask(t);notify(`${nm} finished: ${t.title}`,'tasks')}
+    else if(ev.action==='progress'){t.status='In progress';notify(`${nm} is working on: ${t.title}`,'tasks')}
+    else if(ev.action==='help'){notify(`${nm} needs help with: ${t.title}`,'tasks')}
+    else if(ev.action==='note'){t.notes=((t.notes||'')+`\n[${fmtD(at.slice(0,10))}] ${nm}: ${ev.text}`).trim();notify(`${nm} about “${t.title}”: ${String(ev.text).slice(0,60)}`,'tasks')}
+    stamp(t)}
+  else if(ev.kind==='vendor'){const v=by('vendors');if(!v)return;
+    if(ev.action==='confirm'){v.waConfirmed=at;notify(`${v.name} confirmed on WhatsApp`,'vendors')}
+    else if(ev.action==='call'){S.tasks.push({id:uid(),title:`Call ${v.name} (vendor)`,category:'Wedding-day logistics',priority:'High',status:'Pending',due:today(),assignee:'',recurring:'Never',notes:'Asked on WhatsApp to be called. Phone: '+(v.phone||''),createdAt:at,createdBy:'WhatsApp'});notify(`${v.name} asked to be called`,'tasks')}
+    stamp(v)}
+  else if(ev.kind==='dayinfo'&&ev.action==='question'){notify(`${nm} has a wedding-day question`,'messages')}
+  else if(ev.action==='note'){notify(`WhatsApp from ${nm}: ${String(ev.text).slice(0,60)}`,'messages')}
+}
+const WA_COLS=['guests','contributions','tasks','meetings','vendors','messages','inbox','notifs'];
+let waBusy=false;
+async function waPoll(){if(!waReady()||waBusy||document.hidden)return;waBusy=true;let changed=false;
+  try{let after=+(localStorage.getItem('harusi:waLast')||0);
+    for(let n=0;n<10;n++){const {r,j}=await waApi('/inbox?after='+after);if(!r.ok||!j.ok)break;const evs=j.events||[];if(!evs.length)break;
+      evs.forEach(e=>{try{waApply(e)}catch(err){console.warn(err)}after=Math.max(after,+e.id||0)});
+      try{localStorage.setItem('harusi:waLast',String(after))}catch(e){}changed=true;if(evs.length<500)break}
+    if(changed){WA_COLS.forEach(k=>Store.save(k));const a=document.activeElement;if(!(a&&a.closest&&a.closest('#main')&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))render()}}
+  catch(e){}finally{waBusy=false}}
+setInterval(waPoll,30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)waPoll()});
+
+/* ---------- inbox conversation ---------- */
+function waConv(p){const L=S.inbox.filter(e=>e.phone===p).sort((a,b)=>a.at<b.at?-1:1);let ch=false;L.forEach(e=>{if(!e.read){e.read=true;ch=true}});if(ch){Store.save('inbox');render()}
+  const nm=(L.slice().reverse().find(e=>e.name&&e.dir==='in')||{}).name||('+'+p);const lastIn=L.filter(e=>e.dir==='in').pop();const open=lastIn&&(Date.now()-new Date(lastIn.at))<23.5*36e5;
+  sheet(`<div class="hd"><div style="flex:1"><h3>${esc(nm)}</h3><div class="small muted">+${esc(p)}</div></div><a class="ibtn" href="tel:+${esc(p)}" aria-label="Call">${ic('phone',18)}</a><button class="ibtn" data-a="close" aria-label="Close">${ic('x')}</button></div>
+   <div id="conv">${L.map(e=>`<div class="bub ${e.dir}">${esc(e.text)}<div class="small" style="opacity:.65;margin-top:3px">${new Date(e.at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</div></div>`).join('')||'<div class="empty">No messages yet.</div>'}</div>
+   ${waReady()?`<div class="fld" style="margin-top:12px"><label for="cv_t">Reply</label><textarea id="cv_t" rows="3" placeholder="${open?'Type a reply':'More than 24 hours since their last message; send an Announcement instead'}" ${open?'':'disabled'}></textarea></div><div class="err" id="cv_e"></div>
+     <div class="btns" style="margin-top:8px">${open?`<button class="btn pri sm" data-a="waReply" data-p="${esc(p)}">${ic('send',15)} Send</button>`:''}<button class="btn sm" data-a="waConvAnnounce" data-p="${esc(p)}">New message to them</button></div>`
+   :`<div class="btns" style="margin-top:12px"><a class="btn pri sm" href="https://wa.me/${esc(p)}" target="_blank" rel="noopener">${ic('msg',15)} Open in WhatsApp</a></div>`}`)}
 
 /* ============ reminder engine ============ */
 function lastOcc(r,now){const [h,mi]=(r.time||'08:00').split(':').map(Number);
@@ -851,10 +1071,12 @@ function lastOcc(r,now){const [h,mi]=(r.time||'08:00').split(':').map(Number);
 async function runReminders(){const now=new Date();let ch=false;
   for(const r of S.reminders){if(!r.active)continue;const o=lastOcc(r,now);if(!o)continue;const since=new Date(r.lastFired||r.createdAt||0);
     if(o>since&&now-o<864e5){r.lastFired=now.toISOString();ch=true;notify('Reminder: '+r.title,'reminders');
-      if(r.audience!=='Only me'){const to=recipients(r.audience);const m={id:uid(),at:now.toISOString(),channel:r.channel,kind:'Reminder',to:to.map(x=>({...x,done:false})),toLabel:groupLabel(r.audience),body:r.message,status:'Draft'};const res=await Integrations.send(r.channel,m);m.status=res.status;m.error=res.error||'';S.messages.push(m);Store.save('messages')}}}
+      if(r.audience!=='Only me'&&!['Push','In-app only'].includes(r.channel)){const lang=waLang();const T=peopleFor(r.audience,[]).filter(x=>validPhone(x.phone));
+        if(T.length){const m={id:uid(),at:now.toISOString(),channel:'WhatsApp',kind:'announce',lang,text:r.message,ref:'',to:T.map(x=>({name:x.name,phone:x.phone,ref:'',col:'',vars:waVars('announce',x,{text:r.message},lang),status:'queued'})),skipped:0,status:'Draft'};
+          m.toLabel=waLabel(m)+' · '+r.title;m.body=waRender('announce',m.to[0].vars,lang);await waDispatch(m);S.messages.push(m);Store.save('messages');
+          if(m.status!=='Sent')notify((m.status==='Manual'?'Reminder ready to send on WhatsApp: ':'Reminder had sending problems: ')+r.title,'messages')}}}}
   for(const m of S.messages){if(m.status==='Scheduled'&&m.scheduledAt&&new Date(m.scheduledAt)<=now){ch=true;
-    if(m.providerScheduled){m.status='Sent';m.sentAt=new Date(m.scheduledAt).toISOString()}
-    else if(m.channel==='SMS'&&smsReady()){const r=await Integrations.send('SMS',m);m.status=r.status;m.error=r.error||'';m.sentAt=now.toISOString();notify((r.status==='Sent'?'Scheduled SMS sent: ':'Scheduled SMS failed: ')+m.toLabel,'messages')}
+    if(WA[m.kind]){await waDispatch(m);notify((m.status==='Sent'?'Scheduled WhatsApp sent: ':m.status==='Manual'?'Scheduled message is ready to send: ':'Scheduled WhatsApp had problems: ')+m.toLabel,'messages')}
     else{m.status='Draft';notify('Scheduled message is ready: '+m.toLabel,'messages')}}}
   if(ch){Store.save('reminders');Store.save('messages');render()}}
 setInterval(runReminders,60000);
@@ -928,9 +1150,9 @@ function contactSheet(id){const c=find('contacts',id);if(!c)return;const tasks=S
   <div style="margin-top:10px"><button class="btn sm" data-a="add" data-col="tasks" data-assignee="${c.id}">${ic('plus',15)} Assign a task</button></div>`)}
 function vendorSheet(id){const v=find('vendors',id);if(!v)return;const bal=(+v.agreed||0)-(+v.paid||0),pays=S.payments.filter(p=>p.vendor===id),docs=S.documents.filter(x=>x.vendor===id);
   sheet(`<div class="hd"><div style="flex:1"><h3>${esc(v.name)}</h3><div class="small muted">${esc(v.category)}, ${esc(v.contact||'')}</div></div><button class="ibtn" data-a="close" aria-label="Close">${ic('x')}</button></div>
-  <div class="btns" style="margin-bottom:12px">${stPill(v.status)}${v.rating?`<span class="stars">${'★'.repeat(+v.rating)}${'☆'.repeat(5-v.rating)}</span>`:''}</div>
+  <div class="btns" style="margin-bottom:12px">${stPill(v.status)}${v.waConfirmed?'<span class="pill p-ok">Confirmed on WhatsApp</span>':''}${v.rating?`<span class="stars">${'★'.repeat(+v.rating)}${'☆'.repeat(5-v.rating)}</span>`:''}</div>
   ${canFin()?`<div class="card" style="margin-bottom:10px"><div class="grid g2">${[['Quoted',v.quoted],['Agreed',v.agreed],['Paid',v.paid],['Balance',bal]].map(([l,n])=>`<div class="stat"><div class="v" style="font-size:18px">${money(n)}</div><div class="l">${l}</div></div>`).join('')}</div><div class="small muted" style="margin-top:8px">Deposit ${money(v.deposit)}${v.deadline?', final payment by '+fmtD(v.deadline):''}</div></div>`:''}
-  <div class="btns" style="margin-bottom:10px">${v.phone?`<a class="btn sm pri" href="tel:${esc(v.phone)}">${ic('phone',15)} Call</a>`:''}${canFin()?`<button class="btn sm" data-a="payVendor" data-id="${id}">${ic('wallet',15)} Record payment</button>`:''}<button class="btn sm" data-a="edit" data-form="1" data-col="vendors" data-id="${id}">${ic('edit',15)} Edit</button><button class="btn sm" data-a="upload" data-vendor="${id}">${ic('up',15)} Add document</button><button class="btn sm bad" data-a="delItem" data-col="vendors" data-id="${id}">Delete</button></div>
+  <div class="btns" style="margin-bottom:10px">${v.phone?`<a class="btn sm pri" href="tel:${esc(v.phone)}">${ic('phone',15)} Call</a>`:''}${canFin()?`<button class="btn sm" data-a="payVendor" data-id="${id}">${ic('wallet',15)} Record payment</button>`:''}<button class="btn sm" data-a="edit" data-form="1" data-col="vendors" data-id="${id}">${ic('edit',15)} Edit</button><button class="btn sm" data-a="upload" data-vendor="${id}">${ic('up',15)} Add document</button>${can('messages')&&v.phone?`<button class="btn sm" data-a="compose" data-kind="vendor" data-ids="${id}">${ic('msg',15)} Confirm on WhatsApp</button>`:''}<button class="btn sm bad" data-a="delItem" data-col="vendors" data-id="${id}">Delete</button></div>
   ${v.contract?`<div class="card small" style="white-space:pre-line;margin-bottom:10px"><b>Contract</b><br>${esc(v.contract)}</div>`:''}
   ${canFin()&&pays.length?`<div class="b" style="margin:8px 0">Payments</div>`+pays.map(p=>`<div class="row" data-a="edit" data-col="payments" data-id="${p.id}"><div class="main"><div class="t">${money(p.amount)}</div><div class="s">${fmtD(p.date)}, ${esc(p.provider||p.method||'')} ${esc(p.ref||'')}</div></div></div>`).join(''):''}
   ${docs.length?`<div class="b" style="margin:8px 0">Documents</div>`+docs.map(x=>`<div class="row" data-a="docOpen" data-id="${x.id}"><span class="av">${ic('file',18)}</span><div class="main"><div class="t">${esc(x.name)}</div></div></div>`).join(''):''}`)}
@@ -945,12 +1167,12 @@ function payContrib(id){const c=find('contributions',id);
   <p class="small muted" style="margin-top:0">Balance ${money((+c.expected||0)-(+c.amount||0))}. Record only money you have seen arrive.</p>
   <div class="form"><div class="fld"><label for="pc_a">Amount (TSh) *</label><input id="pc_a" type="number" min="1" step="1000" value="${Math.max(0,(+c.expected||0)-(+c.amount||0))}"></div><div class="fld"><label for="pc_d">Date *</label><input id="pc_d" type="date" value="${today()}"></div>
   <div class="fld"><label for="pc_m">Method</label><select id="pc_m">${METHODS.map(m=>`<option ${m==='Mobile money'?'selected':''}>${m}</option>`).join('')}</select></div><div class="fld"><label for="pc_p">Channel</label><select id="pc_p">${PROVIDERS.map(m=>`<option>${m}</option>`).join('')}</select></div>
-  <div class="fld full"><label for="pc_r">Transaction reference</label><input id="pc_r" placeholder="e.g. QK7H2LM9XP"></div><div class="err full" id="pc_e"></div>
+  <div class="fld full"><label for="pc_r">Transaction reference</label><input id="pc_r" placeholder="e.g. QK7H2LM9XP" value="${esc(c.claim&&!c.claim.done&&c.claim.ref||'')}"></div><div class="err full" id="pc_e"></div>
   <div class="btns full"><button class="btn white" style="flex:1" data-a="payContribSave" data-id="${id}">Record contribution</button></div></div>
   ${(c.history||[]).length?`<div class="b" style="margin:14px 0 6px">History</div>`+c.history.map(h=>`<div class="small" style="padding:6px 0;border-bottom:1px solid var(--line)">${fmtD(h.date)}: <b>${money(h.amount)}</b>, ${esc(h.provider||h.method)} ${esc(h.ref||'')}</div>`).join(''):''}`)}
 function committeeSheet(id){const c=find('committees',id);if(!c)return;
   sheet(`<div class="hd"><div style="flex:1"><h3>${esc(c.name)} committee</h3><div class="small muted">Leader: ${esc(nameOf('contacts',c.leader)||'none')}</div></div><button class="ibtn" data-a="close" aria-label="Close">${ic('x')}</button></div>
-  <div class="btns" style="margin-bottom:12px"><button class="btn sm" data-a="edit" data-col="committees" data-id="${id}">${ic('edit',15)} Edit</button><button class="btn sm bad" data-a="delItem" data-col="committees" data-id="${id}">Delete</button>${can('messages')?`<button class="btn sm pri" data-a="compose" data-group="committee:${id}">${ic('send',15)} Message members</button>`:''}<button class="btn sm" data-a="add" data-col="tasks" data-committee="${id}">${ic('plus',15)} Add task</button><button class="btn sm" data-a="add" data-col="meetings" data-committee="${id}">${ic('cal',15)} Schedule meeting</button></div>
+  <div class="btns" style="margin-bottom:12px"><button class="btn sm" data-a="edit" data-col="committees" data-id="${id}">${ic('edit',15)} Edit</button><button class="btn sm bad" data-a="delItem" data-col="committees" data-id="${id}">Delete</button>${can('messages')?`<button class="btn sm pri" data-a="compose" data-kind="announce" data-group="committee:${id}">${ic('send',15)} Message members</button>`:''}<button class="btn sm" data-a="add" data-col="tasks" data-committee="${id}">${ic('plus',15)} Add task</button><button class="btn sm" data-a="add" data-col="meetings" data-committee="${id}">${ic('cal',15)} Schedule meeting</button></div>
   ${canFin()&&c.budget?`<div class="card small" style="margin-bottom:10px">Budget: <b>${money(c.budget)}</b></div>`:''}
   ${c.responsibilities?`<div class="card small" style="margin-bottom:10px;white-space:pre-line"><b>Responsibilities</b><br>${esc(c.responsibilities)}</div>`:''}
   ${c.announcements?`<div class="card small" style="margin-bottom:10px;white-space:pre-line"><b>Announcements</b><br>${esc(c.announcements)}</div>`:''}
@@ -1034,21 +1256,54 @@ const A={
    remove(d.col,d.id);close();render();toast('Deleted')},
  toggleTask:d=>{const t=find('tasks',d.id);const was=t.status==='Completed';t.status=was?'Pending':'Completed';t.updatedAt=new Date().toISOString();if(!was){repeatTask(t);t.completedAt=t.updatedAt}Store.save('tasks');render();if($('#ovl').innerHTML)close()},
  contact:d=>contactSheet(d.id),vendor:d=>vendorSheet(d.id),committee:d=>committeeSheet(d.id),
- compose:d=>{if(!can('messages'))return toast('You do not have access to messaging');compose({group:d.group,tpl:d.tpl})},
+ compose:d=>{if(!can('messages'))return toast('You do not have access to messaging');close();compose({kind:d.kind,group:d.group,tpl:d.tpl,ref:d.ref,ids:d.ids?d.ids.split(','):undefined,pick:d.ids?'choose':undefined})},
  msgSend:d=>msgSend(!!d.draft),msgOpen:d=>msgOpen(d.id),
  msgDel:d=>{remove('messages',d.id);close();render()},
- msgResend:async d=>{const m=find('messages',d.id);const r=await Integrations.send(m.channel,m);m.status=r.status;m.error=r.error||'';m.sentAt=new Date().toISOString();Store.save('messages');render();msgOpen(d.id)},
- manualDone:d=>{const m=find('messages',d.id);m.to[+d.i].done=true;if(m.to.every(r=>r.done)){m.status='Sent';m.error='';m.sentAt=new Date().toISOString()}Store.save('messages');setTimeout(()=>{render();msgOpen(d.id)},300);return 'follow'},
- meetRemind:d=>{const m=find('meetings',d.id);const g=(m.participants||[])[0]||(m.committee?'committee:'+m.committee:'Wedding committee');
-   compose({group:m.committee?'committee:'+m.committee:g,kind:'Meeting reminder',body:`Reminder: ${m.title} is on ${fmtDL(m.date)} at ${m.time}${m.location?', '+m.location:''}.${m.agenda?'\nAgenda: '+m.agenda.replace(/\n/g,'; '):''}`})},
- taskNotify:d=>{const t=find('tasks',d.id);compose({ind:'c:'+t.assignee,kind:'Task notification',body:`Hi {name}, a quick reminder about your wedding task: “${t.title}”${t.due?', due '+fmtDL(t.due):''}. Thank you!`})},
+ msgResend:async d=>{const m=find('messages',d.id);toast('Sending…');await waDispatch(m);Store.save('messages');render();msgOpen(d.id);toast(m.status==='Sent'?'Sent on WhatsApp':m.status)},
+ manualDone:d=>{const m=find('messages',d.id),r=m.to[+d.i];if(r.status==='queued'||r.status==='failed')r.status='manual';if(m.to.every(x=>x.wamid||['manual','replied'].includes(x.status))){m.status='Sent';m.error='';m.sentAt=new Date().toISOString()}Store.save('messages');setTimeout(()=>{render();msgOpen(d.id)},300);return 'follow'},
+ waRecord:d=>{const m=find('messages',d.id),r=m&&m.to[+d.i];if(!r)return;
+   if(m.kind==='contribution'&&d.act==='paid'){const ref=prompt('Payment reference they gave (optional):','');waApply({kind:'contribution',action:'paid',ref:r.ref,msg:m.id,phone:r.phone,at:Date.now()});if(ref)waApply({kind:'contribution',action:'ref',ref:r.ref,msg:m.id,phone:r.phone,text:ref,at:Date.now()})}
+   else waApply({kind:m.kind,action:d.act,ref:r.ref,msg:m.id,phone:r.phone,at:Date.now()});
+   if(m.kind==='rsvp'&&d.act==='yes'){const g=find('guests',r.ref);const n=parseInt(prompt(`How many people are coming with ${firstName(r.name)} included?`,g&&g.party||1),10);if(n>0)waApply({kind:'rsvp',action:'party:'+n,ref:r.ref,msg:m.id,phone:r.phone,at:Date.now()})}
+   WA_COLS.forEach(k=>Store.save(k));render();msgOpen(m.id);toast('Reply recorded')},
+ waConv:d=>waConv(d.p),
+ waRefresh:async()=>{toast('Checking…');await waPoll();render();toast('Up to date')},
+ waReply:async d=>{const t=$('#cv_t').value.trim();if(!t)return;const b=document.querySelector('[data-a=waReply]');if(b)b.disabled=true;
+   try{const {j}=await waApi('/reply',{to:d.p,text:t});if(!j.ok){$('#cv_e').textContent=j.error||'Not sent';if(b)b.disabled=false;return}
+     const last=S.inbox.filter(e=>e.phone===d.p&&e.name).pop();S.inbox.push({id:uid(),at:new Date().toISOString(),phone:d.p,name:last?last.name:'',text:t,dir:'out',read:true});Store.save('inbox');waConv(d.p)}
+   catch(e){$('#cv_e').textContent='Could not reach the WhatsApp gateway.';if(b)b.disabled=false}},
+ waConvAnnounce:d=>{const c=S.contacts.find(x=>x.phone&&tzPhone(x.phone)===d.p),g=!c&&S.guests.find(x=>x.phone&&tzPhone(x.phone)===d.p);
+   if(!c&&!g)return toast('Add this number as a contact or guest first');close();compose({kind:'announce',ids:[c?'c:'+c.id:'g:'+g.id]})},
+ waSave:()=>{const url=$('#wa_url').value.trim(),token=$('#wa_tok').value.trim(),lang=$('#wa_lang').value,test=$('#wa_test').value.trim();
+   if(url&&!/^https:\/\//.test(url))return toast('The gateway address must start with https://');const old=WACFG.get();WACFG.set({url,token,lang,test});
+   if(old.url!==url){try{localStorage.removeItem('harusi:waLast')}catch(e){}}render();toast(url&&token?'WhatsApp gateway saved':'Saved');if(url&&token)waPoll()},
+ waClear:()=>{if(confirm('Disconnect WhatsApp on this phone?')){WACFG.set({});render()}},
+ waCheck:async()=>{if(!waReady())return toast('Add the gateway address and app token first');const o=$('#wa_out');if(o)o.innerHTML='Checking…';
+   try{const {r,j}=await waApi('/status');const el=$('#wa_out');if(!el)return;if(!r.ok||!j.ok){el.innerHTML=`<span style="color:var(--bad)">${esc(j.error||('Gateway error '+r.status))}</span>`;return}
+     const lang=waLang(),T=j.templates||[];
+     el.innerHTML=`<div class="b">${esc(j.phone.verified_name||'')} · ${esc(j.phone.display_phone_number||'')}</div><div class="small muted">Quality: ${esc(j.phone.quality_rating||'unknown')}${j.webhookSecret?'':' · <span style="color:var(--bad)">WA_APP_SECRET missing: replies cannot come in</span>'}</div>
+     <div style="margin-top:8px">${WA_ORDER.map(k=>{const t=T.find(x=>x.name===WA[k].tpl&&x.language===lang);const st=t?t.status:'NOT CREATED';return `<div class="small" style="display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid var(--line)"><span>${WA[k].label} <span class="muted">(${WA[k].tpl})</span></span><span class="pill ${st==='APPROVED'?'p-ok':st==='REJECTED'?'p-bad':'p-warn'}">${esc(st)}</span></div>${t&&t.rejected_reason&&t.rejected_reason!=='NONE'?`<div class="small" style="color:var(--bad)">${esc(t.rejected_reason)}</div>`:''}`}).join('')}</div>${j.templateError?`<div class="small" style="color:var(--warn);margin-top:6px">${esc(j.templateError)}</div>`:''}`}
+   catch(e){const el=$('#wa_out');if(el)el.textContent='Could not reach the WhatsApp gateway.'}},
+ waTemplates:async()=>{if(!waReady())return toast('Add the gateway address and app token first');const lang=waLang();
+   if(!confirm(`Submit the ${WA_ORDER.length} Harusi message templates (${lang==='en'?'English':'Kiswahili'}) to Meta for approval?`))return;const o=$('#wa_out');if(o)o.textContent='Submitting…';
+   const templates=WA_ORDER.map(k=>({name:WA[k].tpl,lang,body:WA[k].body[lang],example:WA[k].ex,buttons:waBtns(k,lang),footer:'Harusi'}));
+   try{const {j}=await waApi('/templates',{templates});const el=$('#wa_out');if(!el)return;
+     el.innerHTML=(j.results||[]).map(x=>`<div class="small" style="padding:3px 0">${esc(x.name)}: ${x.ok?`<span class="pill p-warn">${esc(x.status)}</span>`:`<span style="color:var(--bad)">${esc(x.error)}</span>`}</div>`).join('')||esc(j.error||'No answer')+'';
+     el.insertAdjacentHTML('beforeend','<div class="small muted" style="margin-top:6px">Meta usually reviews templates within minutes to a day. Tap “Check connection” to see when they are approved.</div>')}
+   catch(e){const el=$('#wa_out');if(el)el.textContent='Could not reach the WhatsApp gateway.'}},
+ waTest:async()=>{A.waSave();const c=WACFG.get();if(!waReady())return toast('Add the gateway address and app token first');if(!validPhone(c.test))return toast('Enter a valid test phone number');
+   const lang=waLang(),r={name:'Test',phone:c.test,ref:'',col:''};const m={id:'test',kind:'announce',lang,to:[{...r,vars:waVars('announce',r,{text:lang==='en'?'WhatsApp is connected to Harusi.':'WhatsApp imeunganishwa na Harusi.'},lang),status:'queued'}]};
+   const o=$('#wa_out');if(o)o.textContent='Sending…';await waDispatch(m);const el=$('#wa_out');const x=m.to[0];
+   if(el)el.innerHTML=x.wamid?'<span style="color:var(--ok)">Test message sent. Check WhatsApp on that phone and tap the button: the reply shows up in Messages › Inbox.</span>':`<span style="color:var(--bad)">${esc(x.error||m.error)}</span>`},
+ meetRemind:d=>{close();compose({kind:'meeting',ref:d.id})},
+ taskNotify:d=>{close();compose({kind:'task',ref:d.id})},
  payVendor:d=>payVendor(d.id),payContrib:d=>payContrib(d.id),
  payVendorSave:d=>{const a=+$('#pv_a').value,dt=$('#pv_d').value;if(!(a>0)||!dt)return $('#pv_e').textContent='Enter an amount above zero and a date.';const v=find('vendors',d.id);
    upsert('payments',{id:uid(),vendor:d.id,amount:a,date:dt,method:$('#pv_m').value,provider:$('#pv_p').value,ref:$('#pv_r').value.trim()});
    v.paid=(+v.paid||0)+a;if(v.paid>=(+v.agreed||0)&&v.agreed)v.status='Fully paid';else if(['Booked','Quoted','Enquiry'].includes(v.status))v.status='Deposit paid';upsert('vendors',v);close();render();toast('Payment recorded')},
  payContribSave:d=>{const a=+$('#pc_a').value,dt=$('#pc_d').value;if(!(a>0)||!dt)return $('#pc_e').textContent='Enter an amount above zero and a date.';const c=find('contributions',d.id);
    const h={amount:a,date:dt,method:$('#pc_m').value,provider:$('#pc_p').value,ref:$('#pc_r').value.trim(),at:new Date().toISOString()};
-   upsert('contributions',{...c,amount:(+c.amount||0)+a,date:dt,method:h.method,provider:h.provider,ref:h.ref||c.ref,history:[...(c.history||[]),h]});notify(`${c.name} contributed ${money(a)}`,'contributions');close();render();toast('Contribution recorded')},
+   upsert('contributions',{...c,amount:(+c.amount||0)+a,date:dt,method:h.method,provider:h.provider,ref:h.ref||c.ref,history:[...(c.history||[]),h],claim:c.claim?{...c.claim,done:true}:null,promise:''});notify(`${c.name} contributed ${money(a)}`,'contributions');close();render();toast('Contribution recorded')},
  gImport:()=>pickFile('.csv,.xlsx,.xls',importGuests),
  gExport:d=>{const rows=S.guests.map(guestRow);d.f==='csv'?saveFile('guests.csv',toCSV(guestCols(),rows),'text/csv'):toXLSX('guests.xlsx',guestCols(),rows).catch(e=>toast(e.message))},
  seatExport:()=>{const rows=[];S.tables.forEach(t=>S.guests.filter(g=>g.table===t.id).forEach(g=>rows.push([t.name,g.name,g.party||1,g.meal||'',g.needs||''])));saveFile('seating-plan.csv',toCSV(['Table','Guest','People','Meal','Special requirements'],rows),'text/csv')},
@@ -1058,7 +1313,7 @@ const A={
  progDone:d=>{const p=find('program',d.id);p.done=!p.done;Store.save('program');render()},
  progExport:d=>{const L=[...S.program].sort((a,b)=>a.time<b.time?-1:1);const cols=['Time','Activity','Duration (min)','Location','Responsible','Notes'];const rows=L.map(p=>[p.time,p.activity,p.duration||'',p.location||'',nameOf('contacts',p.owner),p.notes||'']);
    d.f==='csv'?saveFile('wedding-program.csv',toCSV(cols,rows),'text/csv'):toPDF('wedding-program.pdf','Wedding day program',cols,rows).catch(e=>toast(e.message))},
- progShare:()=>{const L=[...S.program].sort((a,b)=>a.time<b.time?-1:1);compose({group:'Wedding committee',kind:'Wedding-day instructions',body:'Wedding day program:\n'+L.map(p=>`${p.time} ${p.activity}${p.owner?' ('+nameOf('contacts',p.owner).split(' ')[0]+')':''}`).join('\n')})},
+ progShare:()=>{const L=[...S.program].sort((a,b)=>a.time<b.time?-1:1);compose({kind:'dayinfo',group:'Wedding committee',text:L.map(p=>`${p.time} ${p.activity}${p.owner?' ('+firstName(nameOf('contacts',p.owner))+')':''}`).join('\n')})},
  repExport:d=>{const r=REPORTS[UI.rep],R=r.f(),fn=r.t.toLowerCase().replace(/\W+/g,'-');
    if(d.f==='csv')saveFile(fn+'.csv',toCSV(R.cols,R.foot?[...R.rows,R.foot]:R.rows),'text/csv');else if(d.f==='xlsx')toXLSX(fn+'.xlsx',R.cols,R.foot?[...R.rows,R.foot]:R.rows).catch(e=>toast(e.message));else toPDF(fn+'.pdf',r.t+' report',R.cols,R.rows,R.foot).catch(e=>toast(e.message))},
  icsExport:()=>saveFile('wedding-meetings.ics',ics(),'text/calendar'),
@@ -1075,14 +1330,6 @@ const A={
  rsvpSave:d=>{const g=find('guests',d.id);g.rsvp=$('#rs_s').value;g.party=Math.max(1,+$('#rs_n').value||1);g.meal=$('#rs_m').value;g.updatedAt=new Date().toISOString();Store.save('guests');notify(`${g.name} replied: ${g.rsvp}`,'guests');$('#rsvpBox').innerHTML='<p class="b" style="margin-top:14px">Thank you! Your reply has been saved.</p>'},
  backup:()=>{const o={};[...LISTS,...OBJS].forEach(k=>o[k]=S[k]);saveFile('harusi-backup-'+today()+'.json',JSON.stringify(o,null,1),'application/json')},
  restore:()=>pickFile('.json',async f=>{try{const o=JSON.parse(await readAs(f,'readAsText'));if(!confirm('Replace all current data with this backup?'))return;[...LISTS,...OBJS].forEach(k=>{if(o[k]!=null){S[k]=o[k];Store.save(k)}});render();toast('Backup restored')}catch(e){toast('That is not a valid backup file')}}),
- smsSave:()=>{const url=$('#sms_url').value.trim(),token=$('#sms_tok').value.trim(),test=$('#sms_test').value.trim();
-   if(url&&!/^https:\/\//.test(url))return toast('The gateway address must start with https://');SMSCFG.set({url,token,test});render();toast(url&&token?'SMS gateway saved':'Saved')},
- smsClear:()=>{if(confirm('Disconnect the SMS gateway on this phone?')){SMSCFG.set({});render()}},
- smsTest:async()=>{A.smsSave();const n=$('#sms_test')?$('#sms_test').value.trim():SMSCFG.get().test;if(!smsReady())return toast('Add the gateway address and app token first');if(!n)return toast('Enter a test phone number');
-   const out=$('#sms_out');if(out)out.textContent='Sending…';const m={to:[{name:'Test',phone:n,done:false}],body:'Harusi: automatic SMS is working.'};const r=await Integrations.sms(m);
-   const o=$('#sms_out');if(o)o.textContent=r.status==='Sent'?'Test SMS sent. Check the phone.':r.error;toast(r.status==='Sent'?'Test SMS sent':'Test failed')},
- smsBal:async()=>{if(!smsReady())return toast('Add the gateway address and app token first');const o=$('#sms_out');if(o)o.textContent='Checking…';
-   try{const {r,j}=await smsApi('/balance');const t=r.ok&&j.ok?'SMS balance: '+(j.balance??'unknown')+' credits':'Could not check: '+(j.error||r.status);const o2=$('#sms_out');if(o2)o2.textContent=t;toast(t)}catch(e){toast('Could not reach the SMS gateway')}},
  stdCats:()=>{BUD_CATS.forEach(n=>{if(!S.categories.some(c=>c.name===n))S.categories.push({id:uid(),name:n,expected:0,createdAt:new Date().toISOString(),createdBy:ROLE})});Store.save('categories');audit('Added','categories','Standard categories','');render();toast('Categories added. Tap one to set its expected cost.')},
  wipe:()=>{if(!confirm('Delete ALL wedding data for everyone using this app? This cannot be undone.'))return;if(prompt('Type DELETE to confirm')!=='DELETE')return;
    S.documents.forEach(x=>x.fileId&&Store.delFile(x.fileId));LISTS.forEach(k=>{S[k]=[];Store.save(k)});OBJS.forEach(k=>{S[k]={};Store.save(k)});render();toast('All data deleted')},
