@@ -38,6 +38,9 @@
     GET  /gb/all                (app) every wish, hidden ones included, for moderation
     GET  /site                  couple website content (public)
     POST /site/save             (app) publish couple website content {content}
+
+  Wedding Website Builder (many couples, one site each): routes /sites, /s, /w, /m2, /p — documented in sites.js
+    SITE_PAGE_URL    (Text)   optional, default https://charlievoice14.github.io/harusi/w/
 */
 
 const KINDS = new Set(['rsvp', 'contribution', 'meeting', 'task', 'announce', 'dayinfo', 'vendor']);
@@ -111,6 +114,8 @@ const WORDS = {
 
 let schemaReady = false;
 
+import { sitesRoute } from './sites.js';
+
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
@@ -119,8 +124,8 @@ export default {
     const originOk = !origin || !allowed.length || allowed.includes(origin);
     const cors = {
       'Access-Control-Allow-Origin': origin && originOk ? origin : (allowed[0] || '*'),
-      'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-      'Access-Control-Allow-Headers': 'Content-Type, X-App-Token',
+      'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type, X-App-Token, X-Site-Key, X-Site-Pass',
       'Access-Control-Max-Age': '86400',
       'Vary': 'Origin'
     };
@@ -128,6 +133,10 @@ export default {
 
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
     if (url.pathname === '/' && req.method === 'GET') return json({ ok: true, service: 'Harusi WhatsApp gateway' });
+
+    // ---- Wedding Website Builder (multi-couple): see sites.js ----
+    try { const sr = await sitesRoute(req, env, url, json, originOk); if (sr) return sr; }
+    catch (e) { console.log('sites error', e && e.stack || e); return json({ ok: false, error: 'server_error' }, 500); }
 
     // ---- Digital invitations: public, token-scoped ----
     if (url.pathname.startsWith('/m/') && req.method === 'GET') return serveMedia(env, url.pathname.slice(3));
