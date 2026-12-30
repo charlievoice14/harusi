@@ -1,0 +1,21 @@
+// Cloudflare deploys this folder automatically on every push to main (Workers Builds).
+// Secrets (WA_TOKEN, WA_APP_SECRET, WA_VERIFY_TOKEN, APP_TOKEN) are set in the Cloudflare dashboard and are kept between deploys.
+{
+  "name": "harusi-wa",
+  "main": "harusi-whatsapp-worker.js",
+  "compatibility_date": "2025-06-01",
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  "keep_vars": true,
+  "vars": {
+    "ALLOWED_ORIGIN": "https://charlievoice14.github.io",
+    "REPLY_LANG": "sw",
+    "INVITE_PAGE_URL": "https://charlievoice14.github.io/harusi/i/"
+  },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "harusi-wa", "database_id": "fe54a7c4-2c03-4b5a-b3a8-669e161cab96" }
+  ],
+  "kv_namespaces": [
+    { "binding": "MEDIA", "id": "KV_NAMESPACE_ID" }
+  ]
+}

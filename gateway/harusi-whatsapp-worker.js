@@ -21,6 +21,17 @@
     ALLOWED_ORIGIN   (Text)   https://charlievoice14.github.io
     REPLY_LANG       (Text)   sw (Kiswahili, default) or en — language of automatic follow-up replies
     GRAPH_VERSION    (Text)   optional, default v23.0
+    INVITE_PAGE_URL  (Text)   optional, default https://charlievoice14.github.io/harusi/i/
+
+  Digital invitations (also in this worker)
+    MEDIA            KV namespace binding for invitation photos and music
+    GET  /i/<token>             share link: rich WhatsApp preview, then opens the invitation page
+    GET  /inv/<token>           invitation data for one guest (public, token-scoped)
+    POST /inv/<token>/rsvp      guest RSVP, validated against seats, functions and deadline
+    GET  /m/<id>                photo or music file
+    POST /inv/publish           (app) publish design and guest links
+    POST /inv/media             (app) upload a photo or music file
+    GET  /inv/stats             (app) visits and RSVPs per link
 */
 
 const KINDS = new Set(['rsvp', 'contribution', 'meeting', 'task', 'announce', 'dayinfo', 'vendor']);
@@ -112,6 +123,21 @@ export default {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
     if (url.pathname === '/' && req.method === 'GET') return json({ ok: true, service: 'Harusi WhatsApp gateway' });
 
+    // ---- Digital invitations: public, token-scoped ----
+    if (url.pathname.startsWith('/m/') && req.method === 'GET') return serveMedia(env, url.pathname.slice(3));
+    if (url.pathname.startsWith('/i/') && req.method === 'GET') { if (env.DB) await schema(env); return invitePreview(env, url); }
+    const im = url.pathname.match(/^\/inv\/([A-Za-z0-9_-]{16,64})(\/rsvp)?$/);
+    if (im) {
+      if (!originOk) return json({ ok: false, error: 'origin_not_allowed' }, 403);
+      if (!env.DB) return json({ ok: false, error: 'unavailable' }, 503);
+      await schema(env);
+      try {
+        if (!im[2] && req.method === 'GET') { const [o, st] = await invGet(env, im[1], url.searchParams.get('nv') === '1'); return json(o, st); }
+        if (im[2] && req.method === 'POST') { const [o, st] = await invRsvp(env, im[1], await req.json().catch(() => ({}))); return json(o, st); }
+      } catch (e) { console.log('invite error', e && e.stack || e); return json({ ok: false, error: 'server_error' }, 500); }
+      return json({ ok: false, error: 'method_not_allowed' }, 405);
+    }
+
     // ---- Meta webhook (no app token; protected by Meta's signature) ----
     if (url.pathname === '/webhook') {
       if (req.method === 'GET') {
@@ -134,14 +160,18 @@ export default {
     // ---- App endpoints ----
     if (!originOk) return json({ ok: false, error: 'This app address is not allowed (check ALLOWED_ORIGIN).' }, 403);
     if (!env.APP_TOKEN || req.headers.get('X-App-Token') !== env.APP_TOKEN) return json({ ok: false, error: 'Wrong app token.' }, 401);
-    if (!env.WA_TOKEN || !env.WA_PHONE_ID) return json({ ok: false, error: 'WA_TOKEN or WA_PHONE_ID is missing on the gateway.' }, 500);
     if (!env.DB) return json({ ok: false, error: 'The D1 database binding (DB) is missing on the gateway.' }, 500);
     await schema(env);
 
     try {
+      // invitation admin (no WhatsApp keys needed)
+      if (url.pathname === '/inv/publish' && req.method === 'POST') { const [o, st] = await invPublish(env, await req.json()); return json(o, st); }
+      if (url.pathname === '/inv/media' && req.method === 'POST') { const [o, st] = await invMedia(env, req, url); return json(o, st); }
+      if (url.pathname === '/inv/stats' && req.method === 'GET') return json(await invStats(env, url.searchParams.get('event') || 'main'));
+      if (url.pathname === '/inbox' && req.method === 'GET') return json(await inbox(env, +(url.searchParams.get('after') || 0)));
+      if (!env.WA_TOKEN || !env.WA_PHONE_ID) return json({ ok: false, error: 'WA_TOKEN or WA_PHONE_ID is missing on the gateway.' }, 500);
       if (url.pathname === '/send' && req.method === 'POST') return json(await sendTemplates(env, await req.json()));
       if (url.pathname === '/reply' && req.method === 'POST') return json(await sendReply(env, await req.json()));
-      if (url.pathname === '/inbox' && req.method === 'GET') return json(await inbox(env, +(url.searchParams.get('after') || 0)));
       if (url.pathname === '/status' && req.method === 'GET') return json(await status(env));
       if (url.pathname === '/templates' && req.method === 'POST') return json(await createTemplates(env, await req.json()));
     } catch (e) {
@@ -189,7 +219,11 @@ async function schema(env) {
   await env.DB.batch([
     env.DB.prepare('CREATE TABLE IF NOT EXISTS events (id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER, phone TEXT, name TEXT, kind TEXT, action TEXT, ref TEXT, msg TEXT, text TEXT, wamid TEXT, error TEXT)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS ctx (phone TEXT PRIMARY KEY, kind TEXT, ref TEXT, msg TEXT, buttons TEXT, state TEXT, lang TEXT, at INTEGER)'),
-    env.DB.prepare('CREATE TABLE IF NOT EXISTS seen (wamid TEXT PRIMARY KEY, at INTEGER)')
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS seen (wamid TEXT PRIMARY KEY, at INTEGER)'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS invitations (event_id TEXT PRIMARY KEY, content TEXT, version INTEGER, updated INTEGER)'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS invite_links (token TEXT PRIMARY KEY, event_id TEXT, guest_ref TEXT, first TEXT, label TEXT, seats INTEGER, functions TEXT, revoked INTEGER DEFAULT 0, created INTEGER, updated INTEGER)'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS rsvps (token TEXT PRIMARY KEY, data TEXT, updated INTEGER, edits INTEGER DEFAULT 0)'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS visits (token TEXT PRIMARY KEY, first INTEGER, last INTEGER, count INTEGER DEFAULT 0)')
   ]);
   schemaReady = true;
 }
@@ -392,4 +426,148 @@ async function createTemplates(env, body) {
     results.push(ok ? { name: t.name, ok: true, status: j.status || 'PENDING' } : { name: t.name, ok: false, error: errText(j) });
   }
   return { ok: results.some(r => r.ok), results };
+}
+
+/* ================= Digital invitations ================= */
+const TOKEN_RE = /^[A-Za-z0-9_-]{16,64}$/;
+const pageUrl = env => env.INVITE_PAGE_URL || 'https://charlievoice14.github.io/harusi/i/';
+const attr = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const MEDIA_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'audio/mpeg', 'audio/mp4', 'audio/aac', 'audio/ogg', 'audio/x-m4a', 'audio/wav'];
+const MEDIA_MAX = 4 * 1024 * 1024;
+
+function closedAt(c) { // RSVP deadline: end of that day, East Africa Time (UTC+3)
+  if (!c || !c.deadline || !/^\d{4}-\d{2}-\d{2}$/.test(c.deadline)) return 0;
+  return Date.parse(c.deadline + 'T23:59:59+03:00');
+}
+
+async function invitePreview(env, url) {
+  const token = url.pathname.slice(3).replace(/\/+$/, '');
+  const target = pageUrl(env) + '?k=' + encodeURIComponent(token);
+  let title = 'Mwaliko · Invitation', desc = 'Fungua mwaliko wako · Open your invitation', img = '';
+  if (env.DB && TOKEN_RE.test(token)) {
+    const l = await env.DB.prepare('SELECT * FROM invite_links WHERE token = ?').bind(token).first();
+    if (l && !l.revoked) {
+      const inv = await env.DB.prepare('SELECT content FROM invitations WHERE event_id = ?').bind(l.event_id).first();
+      if (inv) {
+        let c = {}; try { c = JSON.parse(inv.content); } catch {}
+        const og = c.og || {};
+        if (og.title) title = og.title;
+        if (og.desc) desc = String(og.desc).replace(/\{name\}/g, l.label || l.first || '');
+        if (og.image && /^[a-f0-9]{24,64}$/.test(og.image)) img = url.origin + '/m/' + og.image;
+      }
+    }
+  }
+  const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${attr(title)}</title>
+<meta property="og:type" content="website"><meta property="og:url" content="${attr(url.href)}">
+<meta property="og:title" content="${attr(title)}"><meta property="og:description" content="${attr(desc)}">
+${img ? `<meta property="og:image" content="${attr(img)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">` : ''}
+<meta http-equiv="refresh" content="0;url=${attr(target)}"><meta name="robots" content="noindex">
+</head><body style="font-family:system-ui;text-align:center;padding:40px"><a href="${attr(target)}">Fungua mwaliko · Open invitation</a>
+<script>location.replace(${JSON.stringify(target)})</script></body></html>`;
+  return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
+}
+
+async function serveMedia(env, id) {
+  if (!/^[a-f0-9]{24,64}$/.test(id) || !env.MEDIA) return new Response('Not found', { status: 404 });
+  const r = await env.MEDIA.getWithMetadata(id, { type: 'stream' });
+  if (!r || !r.value) return new Response('Not found', { status: 404 });
+  return new Response(r.value, { headers: { 'Content-Type': (r.metadata && r.metadata.mime) || 'application/octet-stream', 'Cache-Control': 'public, max-age=31536000, immutable', 'Access-Control-Allow-Origin': '*' } });
+}
+
+async function linkAndInvite(env, token) {
+  const l = await env.DB.prepare('SELECT * FROM invite_links WHERE token = ?').bind(token).first();
+  if (!l) return [null, null, { ok: false, error: 'not_found' }, 404];
+  if (l.revoked) return [null, null, { ok: false, error: 'revoked' }, 410];
+  const row = await env.DB.prepare('SELECT content, version FROM invitations WHERE event_id = ?').bind(l.event_id).first();
+  if (!row) return [null, null, { ok: false, error: 'not_published' }, 404];
+  let c = {}; try { c = JSON.parse(row.content); } catch {}
+  return [l, c, null, 200];
+}
+
+async function invGet(env, token, noVisit) {
+  const [l, c, err, st] = await linkAndInvite(env, token);
+  if (err) return [err, st];
+  let fns = []; try { fns = JSON.parse(l.functions || '[]'); } catch {}
+  const content = { ...c, events: (c.events || []).filter(e => !fns.length || fns.includes(e.id)) };
+  delete content.og;
+  const r = await env.DB.prepare('SELECT data FROM rsvps WHERE token = ?').bind(token).first();
+  if (!noVisit) {
+    const v = await env.DB.prepare('SELECT * FROM visits WHERE token = ?').bind(token).first();
+    const t = now();
+    await env.DB.prepare('INSERT INTO visits (token, first, last, count) VALUES (?,?,?,1) ON CONFLICT(token) DO UPDATE SET last = excluded.last, count = count + 1').bind(token, t, t).run();
+    if (!v || t - (v.last || 0) > 30 * 60 * 1000) await addEvent(env, { kind: 'invite', action: 'visit', ref: l.guest_ref, msg: token });
+  }
+  const ca = closedAt(c);
+  return [{ ok: true, invitation: content, guest: { first: l.first || '', label: l.label || '', seats: l.seats || 1, functions: fns }, rsvp: r ? JSON.parse(r.data) : null, closed: !!(ca && now() > ca) }, 200];
+}
+
+async function invRsvp(env, token, body) {
+  const [l, c, err, st] = await linkAndInvite(env, token);
+  if (err) return [err, st];
+  const ca = closedAt(c);
+  if (ca && now() > ca) return [{ ok: false, error: 'closed' }, 403];
+  const prev = await env.DB.prepare('SELECT edits FROM rsvps WHERE token = ?').bind(token).first();
+  if (prev && prev.edits >= 30) return [{ ok: false, error: 'too_many_changes' }, 429];
+  let allowed = []; try { allowed = JSON.parse(l.functions || '[]'); } catch {}
+  const eventIds = (c.events || []).map(e => e.id);
+  const seats = Math.max(1, Math.min(50, +l.seats || 1));
+  const list = Array.isArray(body.responses) ? body.responses.slice(0, 20) : [];
+  const clean = { responses: [], diet: String(body.diet || '').trim().slice(0, 60), message: String(body.message || '').trim().slice(0, 500), at: now() };
+  const seen = new Set();
+  for (const x of list) {
+    const fn = String(x && x.fn || '');
+    if (!eventIds.includes(fn) || seen.has(fn)) return [{ ok: false, error: 'invalid_function' }, 400];
+    if (allowed.length && !allowed.includes(fn)) return [{ ok: false, error: 'not_invited_to_function' }, 403];
+    seen.add(fn);
+    const attending = !!x.attending;
+    let count = attending ? Math.floor(+x.count || 1) : 0;
+    if (attending && count < 1) count = 1;
+    if (count > seats) return [{ ok: false, error: 'too_many_guests', seats }, 400];
+    clean.responses.push({ fn, attending, count });
+  }
+  if (!clean.responses.length) return [{ ok: false, error: 'no_responses' }, 400];
+  await env.DB.prepare('INSERT INTO rsvps (token, data, updated, edits) VALUES (?,?,?,1) ON CONFLICT(token) DO UPDATE SET data = excluded.data, updated = excluded.updated, edits = edits + 1').bind(token, JSON.stringify(clean), now()).run();
+  await addEvent(env, { kind: 'invite', action: 'rsvp', ref: l.guest_ref, msg: token, text: JSON.stringify(clean) });
+  return [{ ok: true, rsvp: clean }, 200];
+}
+
+async function invPublish(env, body) {
+  const eventId = String(body.eventId || 'main').slice(0, 40);
+  const stmts = [];
+  let version = null;
+  if (body.content) {
+    const text = JSON.stringify(body.content);
+    if (text.length > 300000) return [{ ok: false, error: 'Invitation is too large.' }, 413];
+    const cur = await env.DB.prepare('SELECT version FROM invitations WHERE event_id = ?').bind(eventId).first();
+    version = ((cur && cur.version) || 0) + 1;
+    stmts.push(env.DB.prepare('INSERT INTO invitations (event_id, content, version, updated) VALUES (?,?,?,?) ON CONFLICT(event_id) DO UPDATE SET content = excluded.content, version = excluded.version, updated = excluded.updated').bind(eventId, text, version, now()));
+  }
+  const links = Array.isArray(body.links) ? body.links.slice(0, 3000) : [];
+  for (const k of links) {
+    if (!TOKEN_RE.test(String(k.token || ''))) return [{ ok: false, error: 'Invalid link token.' }, 400];
+    const fns = Array.isArray(k.functions) ? k.functions.map(String).slice(0, 20) : [];
+    stmts.push(env.DB.prepare('INSERT INTO invite_links (token, event_id, guest_ref, first, label, seats, functions, revoked, created, updated) VALUES (?,?,?,?,?,?,?,?,?,?) ON CONFLICT(token) DO UPDATE SET guest_ref = excluded.guest_ref, first = excluded.first, label = excluded.label, seats = excluded.seats, functions = excluded.functions, revoked = excluded.revoked, updated = excluded.updated')
+      .bind(k.token, eventId, String(k.guest || '').slice(0, 64), String(k.first || '').slice(0, 40), String(k.label || '').slice(0, 60), Math.max(1, Math.min(50, +k.seats || 1)), JSON.stringify(fns), k.revoked ? 1 : 0, now(), now()));
+  }
+  for (let i = 0; i < stmts.length; i += 50) await env.DB.batch(stmts.slice(i, i + 50));
+  await addEvent(env, { kind: 'invite_audit', action: 'publish', ref: eventId, text: `content:${body.content ? 'v' + version : 'unchanged'} links:${links.length}` });
+  return [{ ok: true, version, links: links.length }, 200];
+}
+
+async function invMedia(env, req, url) {
+  if (!env.MEDIA) return [{ ok: false, error: 'The MEDIA storage binding is missing on the gateway.' }, 500];
+  const mime = String(req.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase();
+  if (!MEDIA_TYPES.includes(mime)) return [{ ok: false, error: 'Only photos (JPG, PNG, WebP, GIF) and music (MP3, M4A, AAC, OGG) are allowed.' }, 415];
+  const buf = await req.arrayBuffer();
+  if (!buf.byteLength) return [{ ok: false, error: 'Empty file.' }, 400];
+  if (buf.byteLength > MEDIA_MAX) return [{ ok: false, error: 'File is larger than 4 MB.' }, 413];
+  const id = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
+  await env.MEDIA.put(id, buf, { metadata: { mime, size: buf.byteLength, at: now() } });
+  return [{ ok: true, id, url: url.origin + '/m/' + id, size: buf.byteLength }, 200];
+}
+
+async function invStats(env, eventId) {
+  const r = await env.DB.prepare('SELECT l.token, l.guest_ref, l.revoked, l.seats, v.first AS vfirst, v.last AS vlast, v.count AS vcount, r.data AS rsvp, r.updated AS rupdated FROM invite_links l LEFT JOIN visits v ON v.token = l.token LEFT JOIN rsvps r ON r.token = l.token WHERE l.event_id = ?').bind(eventId).all();
+  return { ok: true, links: (r.results || []).map(x => ({ ...x, rsvp: x.rsvp ? JSON.parse(x.rsvp) : null })) };
 }

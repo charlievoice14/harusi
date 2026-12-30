@@ -223,6 +223,19 @@ table.t th{color:var(--mut);font-weight:600}
 .toast{color:#0e1f3a}
 .att .mk{box-shadow:0 0 8px currentColor}
 @media (min-width:900px){.rail{backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:var(--shadow),inset 0 1px 0 var(--hl)}.rail button.on{border:1px solid rgba(160,205,255,.45);box-shadow:0 0 22px var(--acc-glow)}}
+/* Invitations studio */
+.inv-grid{display:grid;gap:14px}
+.inv-side .devbox{overflow:hidden;border-radius:14px;background:#000;position:relative;margin:0 auto}
+.inv-side .devbox iframe{border:0;transform-origin:0 0;display:block;background:#fff}
+.invgrp{margin-bottom:10px}.invgrp summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:28px}
+.invgrp summary::after{content:"+";font-size:20px;color:var(--mut)}.invgrp[open] summary::after{content:"−"}
+.invgrp .form>.full,.invgrp .form>.tplgrid{grid-column:1/-1}
+.tplgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.tplcard{border:2px solid transparent;border-radius:16px;padding:14px 12px;display:flex;flex-direction:column;gap:4px;align-items:flex-start;cursor:pointer;text-align:left;min-height:120px;box-shadow:var(--shadow)}
+.tplcard b{font-size:14px}.tplcard small{font-size:11.5px}.tplcard .sw2{display:flex;gap:4px;margin:4px 0}.tplcard .sw2 i{width:14px;height:14px;border-radius:50%;display:block;border:1px solid rgba(0,0,0,.12)}
+.qrbox canvas{width:100%;max-width:320px;height:auto;border-radius:12px;background:#fff;display:block;margin:0 auto}
+@media (min-width:1100px){.inv-grid{grid-template-columns:minmax(0,1fr) 420px;align-items:start}.inv-side{position:sticky;top:16px}}
+@media (max-width:1099px){.inv-side{display:none}}
 /* WhatsApp preview & chat */
 .wa-card{background:var(--card-hi);border:1px solid var(--line);border-radius:14px 14px 14px 4px;padding:12px 14px;white-space:pre-line;font-size:14px;line-height:1.5}
 .wa-btns{display:grid;gap:6px;margin-top:6px}
@@ -299,7 +312,7 @@ const CHANNELS=['WhatsApp','In-app only'];
 const MSTAT=['Draft','Scheduled','Manual','Sent','Partly sent','Failed'];
 const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 
-const MODS=[['home','Home','home'],['tasks','Tasks','list'],['timeline','Timeline','cal'],['guests','Guests','users'],['seating','Seating','table'],['team','Contacts & team','phone'],['messages','Messages','msg'],['budget','Budget','wallet'],['contributions','Contributions','coins'],['vendors','Vendors','store'],['program','Wedding program','mic'],['meetings','Meetings','clock'],['committees','Committees','flag'],['reminders','Reminders','alarm'],['documents','Documents','file'],['reports','Reports','chart'],['day','Wedding day mode','sun'],['emergency','Emergency contacts','sos'],['profile','Wedding profile','ring'],['rsvp','RSVP page','heart'],['settings','Settings & access','gear']];
+const MODS=[['home','Home','home'],['tasks','Tasks','list'],['timeline','Timeline','cal'],['guests','Guests','users'],['invites','Invitations','mail'],['seating','Seating','table'],['team','Contacts & team','phone'],['messages','Messages','msg'],['budget','Budget','wallet'],['contributions','Contributions','coins'],['vendors','Vendors','store'],['program','Wedding program','mic'],['meetings','Meetings','clock'],['committees','Committees','flag'],['reminders','Reminders','alarm'],['documents','Documents','file'],['reports','Reports','chart'],['day','Wedding day mode','sun'],['emergency','Emergency contacts','sos'],['profile','Wedding profile','ring'],['rsvp','RSVP page','heart'],['settings','Settings & access','gear']];
 const MODNAME=Object.fromEntries(MODS.map(m=>[m[0],m[1]]));
 const ALL=MODS.map(m=>m[0]);
 const ROLES=['Admin','Planner','Finance','Committee','Vendor','Guest'];
@@ -310,8 +323,8 @@ Committee:['home','tasks','timeline','program','meetings','committees','day','em
 Vendor:['program','day','meetings','emergency'],Guest:['rsvp']};
 
 /* ============ state & storage ============ */
-const LISTS=['tasks','guests','contacts','vendors','categories','expenses','income','contributions','payments','meetings','messages','templates','program','tables','documents','reminders','committees','audit','notifs','inbox'];
-const OBJS=['profile','access'];
+const LISTS=['tasks','guests','contacts','vendors','categories','expenses','income','contributions','payments','meetings','messages','templates','program','tables','documents','reminders','committees','audit','notifs','inbox','inviteLog'];
+const OBJS=['profile','access','invite'];
 const S={};LISTS.forEach(k=>S[k]=[]);OBJS.forEach(k=>S[k]={});
 const UI={tStat:'Open',tCat:'',tWho:'',tPri:'',tSort:'due',q:'',gR:'All',gSide:'',tl:'week',bud:'overview',msg:'outbox',rep:'budget',folder:'All',dayPreview:false,cSt:'All'};
 let ROLE='Admin';try{ROLE=localStorage.getItem('harusi:role')||'Admin'}catch(e){}
@@ -438,6 +451,7 @@ function render(){
   $('#rail').innerHTML=`<div class="brand">${ic('heart',22)} Harusi</div>`+MODS.filter(m=>can(m[0])).map(m=>`<button class="${ROUTE===m[0]?'on':''}" data-a="go" data-to="${m[0]}">${ic(m[2])}${m[1]}</button>`).join('');
   const fabMap={tasks:'tasks',guests:'guests',team:'contacts',vendors:'vendors',contributions:'contributions',meetings:'meetings',program:'program',committees:'committees',reminders:'reminders',documents:'documents',seating:'tables'};
   const fab=$('#fab');if(fabMap[ROUTE]){fab.classList.remove('hide');fab.innerHTML=ic('plus',26);fab.dataset.a=ROUTE==='documents'?'upload':'add';fab.dataset.col=fabMap[ROUTE];fab.setAttribute('aria-label','Add '+E[fabMap[ROUTE]].label.toLowerCase())}else fab.classList.add('hide');
+  if(ROUTE==='invites')setTimeout(()=>{invFit();},0);
   if(UI._focus){const el=document.getElementById(UI._focus);if(el){el.focus();try{el.setSelectionRange(UI._pos,UI._pos)}catch(e){}}UI._focus=null}
 }
 const unread=()=>S.notifs.filter(n=>!n.read).length;
@@ -567,7 +581,7 @@ SCREENS.guests=d=>{
    <button class="circ big" data-a="ui" data-k="gR" data-v="Confirmed"><div><div class="v">${d.confirmed}</div><div class="l">Confirmed</div></div></button>
    <button class="circ" data-a="ui" data-k="gR" data-v="Declined"><div><div class="v">${d.declined}</div><div class="l">Declined</div></div></button></div>
   <div class="card" style="margin:12px 0"><div class="grid g3 small" style="text-align:center"><div><b>${by('Bride')}</b><div class="muted">Bride's side</div></div><div><b>${by('Groom')}</b><div class="muted">Groom's side</div></div><div><b>${by('Both')}</b><div class="muted">Both</div></div></div>
-  <div class="btns" style="margin-top:12px"><button class="btn sm" data-a="gImport">${ic('up',15)} Import CSV / Excel</button><button class="btn sm" data-a="gExport" data-f="csv">${ic('down',15)} CSV</button><button class="btn sm" data-a="gExport" data-f="xlsx">${ic('down',15)} Excel</button>
+  <div class="btns" style="margin-top:12px">${can('invites')?`<button class="btn sm pri" data-a="go" data-to="invites">${ic('mail',15)} Digital invitations</button>`:''}<button class="btn sm" data-a="gImport">${ic('up',15)} Import CSV / Excel</button><button class="btn sm" data-a="gExport" data-f="csv">${ic('down',15)} CSV</button><button class="btn sm" data-a="gExport" data-f="xlsx">${ic('down',15)} Excel</button>
   ${can('messages')?`<button class="btn sm" data-a="compose" data-kind="rsvp">${ic('msg',15)} Ask for RSVPs on WhatsApp</button>`:''}</div></div>
   <div class="fbar">${searchBox('Search guests')}</div>${chips('gR',['All',...RSVP])}<div class="fbar">${sel('gSide','Both sides',['Bride','Groom','Both'])}</div>
   ${L.length?L.map(g=>`<div class="row" data-a="edit" data-col="guests" data-id="${g.id}"><span class="av">${initials(g.name)}</span><div class="main"><div class="t">${esc(g.name)}${(g.party||1)>1?` <span class="muted">+${g.party-1}</span>`:''}</div>
@@ -775,7 +789,7 @@ SCREENS.settings=d=>{const A=access();
   ${sec('Database structure')}<div class="card"><p class="small muted" style="margin-top:0">Every record carries an id plus createdAt, createdBy, updatedAt and updatedBy. Financial changes are also written to the audit log.</p>
    ${Object.entries(E).map(([k,e])=>`<details style="margin:6px 0"><summary class="b">${e.label} <span class="muted small">(${k})</span></summary><div class="small muted" style="padding:6px 0 0 14px">${e.fields.map(f=>`${f.k}${f.req?'*':''}: ${f.type==='ref'?'→ '+f.ref:f.type==='refmulti'?'→ many '+f.ref:f.type||'text'}`).join('<br>')}</div></details>`).join('')}
    <details style="margin:6px 0"><summary class="b">Wedding <span class="muted small">(profile)</span></summary><div class="small muted" style="padding:6px 0 0 14px">bride, groom, date, engagement, venue, reception, ceremonyTime, receptionTime, theme, colors, hashtag, contact, totalBudget, photo</div></details>
-   <details style="margin:6px 0"><summary class="b">Messages, notifications, audit</summary><div class="small muted" style="padding:6px 0 0 14px">messages: kind, lang, to[] (name, phone, ref, vars, status, wamid, reply), toLabel, body, status (${MSTAT.join('/')}), scheduledAt, sentAt, error<br>inbox: phone, name, text, dir (in/out), at, read<br>notifs: text, at, read<br>audit: action, col, label, detail, who, at<br>files: binary content keyed by document id</div></details></div>`};
+   <details style="margin:6px 0"><summary class="b">Messages, notifications, audit</summary><div class="small muted" style="padding:6px 0 0 14px">messages: kind, lang, to[] (name, phone, ref, vars, status, wamid, reply), toLabel, body, status (${MSTAT.join('/')}), scheduledAt, sentAt, error<br>inbox: phone, name, text, dir (in/out), at, read<br>invite: content (template, theme, texts sw/en, events, sections, media ids), status, version, publishedAt<br>guests[].inv: token, seats, functions[], label, status, sharedAt, visits, rsvp<br>inviteLog: type, guest, detail, at<br>notifs: text, at, read<br>audit: action, col, label, detail, who, at<br>files: binary content keyed by document id</div></details></div>`};
 
 /* ============ messaging: WhatsApp only ============ */
 /* Gateway settings live only on this device (never synced, never in the code) */
@@ -1001,6 +1015,8 @@ function waApply(ev){const P=tzPhone(ev.phone||''),at=ev.at?new Date(+ev.at).toI
   if(ev.kind==='status'){const order=['queued','manual','sent','delivered','read','replied'];
     for(const m of S.messages)for(const r of m.to||[])if(r.wamid&&r.wamid===ev.wamid){if(ev.action==='failed'){r.status='failed';r.error=ev.error||'Not delivered'}else if(order.indexOf(ev.action)>order.indexOf(r.status))r.status=ev.action;return}
     return}
+  if(ev.kind==='invite'){invApply(ev,at);return}
+  if(String(ev.kind||'').startsWith('invite'))return;
   const who=waWho(P);
   if(ev.kind==='text'){const nm=(who&&who.name)||ev.name||('+'+P);S.inbox.push({id:uid(),at,phone:P,name:nm,text:ev.text||'',dir:'in',read:false});notify(`WhatsApp from ${nm}: ${String(ev.text||'').slice(0,60)}`,'messages');return}
   const k=WA[ev.kind];if(!k)return;
@@ -1041,7 +1057,7 @@ function waApply(ev){const P=tzPhone(ev.phone||''),at=ev.at?new Date(+ev.at).toI
   else if(ev.kind==='dayinfo'&&ev.action==='question'){notify(`${nm} has a wedding-day question`,'messages')}
   else if(ev.action==='note'){notify(`WhatsApp from ${nm}: ${String(ev.text).slice(0,60)}`,'messages')}
 }
-const WA_COLS=['guests','contributions','tasks','meetings','vendors','messages','inbox','notifs'];
+const WA_COLS=['guests','contributions','tasks','meetings','vendors','messages','inbox','notifs','invite','inviteLog'];
 let waBusy=false;
 async function waPoll(){if(!waReady()||waBusy||document.hidden)return;waBusy=true;let changed=false;
   try{let after=+(localStorage.getItem('harusi:waLast')||0);
@@ -1061,6 +1077,166 @@ function waConv(p){const L=S.inbox.filter(e=>e.phone===p).sort((a,b)=>a.at<b.at?
    ${waReady()?`<div class="fld" style="margin-top:12px"><label for="cv_t">Reply</label><textarea id="cv_t" rows="3" placeholder="${open?'Type a reply':'More than 24 hours since their last message; send an Announcement instead'}" ${open?'':'disabled'}></textarea></div><div class="err" id="cv_e"></div>
      <div class="btns" style="margin-top:8px">${open?`<button class="btn pri sm" data-a="waReply" data-p="${esc(p)}">${ic('send',15)} Send</button>`:''}<button class="btn sm" data-a="waConvAnnounce" data-p="${esc(p)}">New message to them</button></div>`
    :`<div class="btns" style="margin-top:12px"><a class="btn pri sm" href="https://wa.me/${esc(p)}" target="_blank" rel="noopener">${ic('msg',15)} Open in WhatsApp</a></div>`}`)}
+
+/* ============ digital invitations ============ */
+const INV_TPL={
+ royal:{label:'Usiku wa Kifalme',sub:'Royal night · navy & gold',opening:'envelope',theme:{bg:'#0b1430',surface:'#13204a',text:'#f6efe1',muted:'#b9b2a3',primary:'#c9a54b',accent:'#e8d9b0',head:'Cormorant Garamond',body:'Montserrat',script:'Great Vibes',envelope:'#efe6d2',seal:'#8e1b1b'}},
+ garden:{label:'Bustani',sub:'Garden · ivory & sage',opening:'seal',theme:{bg:'#f7f3ea',surface:'#ffffff',text:'#2f3a2f',muted:'#6b7568',primary:'#6f8f72',accent:'#c98f7e',head:'Cormorant Garamond',body:'DM Sans',script:'Parisienne',envelope:'#f1e6d6',seal:'#6f8f72'}},
+ kitenge:{label:'Kitenge',sub:'Warm print · terracotta & teal',opening:'envelope',theme:{bg:'#fbf1e4',surface:'#fffaf2',text:'#2b1d14',muted:'#7a6656',primary:'#b5532b',accent:'#12524f',head:'Playfair Display',body:'DM Sans',script:'Dancing Script',envelope:'#e9c79a',seal:'#12524f'}},
+ minimal:{label:'Minimal',sub:'Clean · black & white',opening:'curtain',theme:{bg:'#ffffff',surface:'#f6f6f4',text:'#111111',muted:'#6b6b6b',primary:'#111111',accent:'#a08a5c',head:'Bodoni Moda',body:'Inter',script:'Pinyon Script',envelope:'#ececea',seal:'#111111'}}
+};
+const INV_HEAD=['Cormorant Garamond','Playfair Display','Bodoni Moda','Lora'],INV_BODY=['Montserrat','DM Sans','Inter','Poppins'],INV_SCRIPT=['Great Vibes','Parisienne','Dancing Script','Pinyon Script'];
+const INV_SECTIONS=[['hero','Cover & names'],['countdown','Countdown'],['story','Our story'],['gallery','Photo gallery'],['events','Programme & venues'],['dress','Dress code'],['video','Video'],['rsvp','RSVP'],['gifts','Gifts & contributions'],['contacts','Contacts']];
+const INV_OPEN=[['envelope','Envelope & wax seal'],['seal','Wax seal'],['curtain','Curtain'],['none','No opening']];
+const GW_DEFAULT='https://harusi-wa.charlievoice14.workers.dev';
+const gwUrl=()=>(WACFG.get().url||GW_DEFAULT).replace(/\/+$/,'');
+const invLink=tk=>`${gwUrl()}/i/${tk}`;
+const invToken=()=>{const b=crypto.getRandomValues(new Uint8Array(16));return btoa(String.fromCharCode(...b)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+function invDefault(){const P=S.profile||{};const nm=[P.bride,P.groom].filter(Boolean).map(firstName);const names=nm.join(' & ')||'Bibi & Bwana Harusi';
+  return {v:1,template:'royal',lang:'both',primary:'sw',theme:{...INV_TPL.royal.theme},opening:{style:'envelope',initials:nm.map(n=>n[0]).join('&')||'♥'},
+  names:{sw:names,en:names},headline:{sw:'Tunakualika kwenye harusi yetu',en:'We invite you to our wedding'},
+  intro:{sw:'Kwa furaha kubwa tunakukaribisha kushiriki nasi siku hii ya baraka.',en:'With great joy we invite you to share this blessed day with us.'},
+  hashtag:P.hashtag||'',date:P.date||'',time:P.ceremonyTime||'',deadline:'',cover:'',gallery:[],storyPhoto:'',music:null,video:'',
+  storyTitle:{sw:'Hadithi yetu',en:'Our story'},story:{sw:'',en:''},dress:{text:{sw:'',en:''},colors:[]},gifts:{text:{sw:'',en:''},accounts:[]},contacts:[],rsvpNote:{sw:'',en:''},
+  events:[{id:'ceremony',name:{sw:'Ibada ya Ndoa',en:'Wedding Ceremony'},date:P.date||'',time:P.ceremonyTime||'',end:'',venue:P.venue||'',address:'',map:'',note:{sw:'',en:''}},
+          {id:'reception',name:{sw:'Sherehe',en:'Reception'},date:P.date||'',time:P.receptionTime||'',end:'',venue:P.reception||'',address:'',map:'',note:{sw:'',en:''}}],
+  sections:INV_SECTIONS.map(([id])=>({id,on:id!=='video'})),
+  share:{sw:'Habari {name}! 💌 Tunafurahi kukualika kwenye harusi ya {couple}, {date}. Fungua mwaliko wako hapa: {link}',en:'Hello {name}! 💌 We are delighted to invite you to the wedding of {couple} on {date}. Open your invitation here: {link}'}}}
+function INV(){if(!S.invite||!S.invite.content)S.invite={status:'draft',...(S.invite||{}),content:invDefault()};return S.invite}
+const invTx=(o,l)=>o?(typeof o==='string'?o:(o[l]||o[l==='sw'?'en':'sw']||'')):'';
+function invGet(path){return path.split('.').reduce((o,k)=>o==null?o:o[k],INV().content)}
+function invSet(path,v){const ks=path.split('.');let o=INV().content;for(let i=0;i<ks.length-1;i++){if(o[ks[i]]==null)o[ks[i]]=/^\d+$/.test(ks[i+1])?[]:{};o=o[ks[i]]}o[ks[ks.length-1]]=v}
+let invSaveT;function invSave(){INV().dirty=true;INV().updatedAt=new Date().toISOString();clearTimeout(invSaveT);invSaveT=setTimeout(()=>Store.save('invite'),400)}
+function invLog(type,g,detail){S.inviteLog.unshift({id:uid(),at:new Date().toISOString(),type,guest:g?g.id:'',name:g?g.name:'',detail:detail||''});S.inviteLog=S.inviteLog.slice(0,1500);Store.save('inviteLog')}
+const invFns=()=>(INV().content.events||[]);
+const invFnName=id=>invTx((invFns().find(e=>e.id===id)||{}).name,'sw')||id;
+
+/* ---------- live preview ---------- */
+let invPushT;
+function invPush(replay){clearTimeout(invPushT);invPushT=setTimeout(()=>{document.querySelectorAll('iframe.invprev').forEach(f=>{try{f.contentWindow.postMessage({type:'harusi-invite',content:INV().content,guest:{first:'Agnes',label:'',seats:2},gw:gwUrl(),lang:UI.invEditLang||'sw',replayOpening:!!replay},location.origin)}catch(e){}})},replay?0:250)}
+window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data&&e.data.type==='harusi-invite-ready')invPush()});
+const invFrame=(dev)=>{const w=dev==='desktop'?1200:390,h=dev==='desktop'?760:780;return `<div class="devbox ${dev}" data-w="${w}" data-h="${h}"><iframe class="invprev" title="Invitation preview" src="i/index.html?preview=1" style="width:${w}px;height:${h}px"></iframe></div>`};
+function invFit(){document.querySelectorAll('.devbox').forEach(b=>{const w=+b.dataset.w,h=+b.dataset.h,f=b.querySelector('iframe');const sc=Math.min(1,b.clientWidth/w);f.style.transform=`scale(${sc})`;b.style.height=(h*sc)+'px'})}
+window.addEventListener('resize',()=>invFit());
+
+/* ---------- screen ---------- */
+SCREENS.invites=d=>{const I=INV(),c=I.content,tab=UI.invTab||'design';
+  const gs=S.guests.filter(g=>g.inv),act=gs.filter(g=>g.inv.status!=='revoked');
+  const status=I.status==='published'?`<span class="pill p-ok">Published${I.dirty?' · unpublished changes':''}</span>`:'<span class="pill p-warn">Draft</span>';
+  let body='';
+  if(tab==='design')body=invDesign(c);
+  if(tab==='links')body=invLinks();
+  if(tab==='stats')body=invStats();
+  return hdr('Digital invitations',`${act.length} personal links · ${I.publishedAt?'published '+fmtD(I.publishedAt.slice(0,10)):'not published yet'}`)+
+  `${waReady()?'':`<div class="card small" style="margin-bottom:12px;border-color:var(--warn)"><b>Gateway not connected.</b> Add the gateway address and app token in <button class="link" data-a="go" data-to="settings">Settings › WhatsApp</button> to upload photos, publish and track RSVPs. You can design and preview now.</div>`}
+  <div class="card" style="margin-bottom:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center"><div style="flex:1;min-width:180px"><div class="b">${esc(invTx(c.names,'sw'))}</div><div class="small muted">${status} ${I.version?'· version '+I.version:''}</div></div>
+   <div class="btns"><button class="btn sm" data-a="invPreview">${ic('search',15)} Preview</button>${I.testToken&&I.status==='published'?`<a class="btn sm" href="${esc(invLink(I.testToken))}" target="_blank" rel="noopener">Open as a guest</a>`:''}<button class="btn sm pri" data-a="invPublish">${ic('send',15)} ${I.status==='published'?'Publish changes':'Publish'}</button></div></div>
+  <div class="chips">${[['design','Design studio'],['links','Guests & links'],['stats','Analytics']].map(([k,l])=>`<button class="chip ${tab===k?'on':''}" data-a="ui" data-k="invTab" data-v="${k}">${l}</button>`).join('')}</div>`+body;
+};
+
+function invDesign(c){const L=UI.invEditLang||'sw';
+  const f=(path,label,opt={})=>{const i18=opt.i18n!==false&&opt.i18n;const raw=invGet(path);const v=i18?((raw&&typeof raw==='object')?(raw[L]||''):(L==='sw'?(raw||''):'')):raw;const id='iv_'+path.replace(/\./g,'_');
+    const attrs=`id="${id}" data-inv="${path}" ${i18?'data-i18n="1"':''} ${opt.ph?`placeholder="${esc(opt.ph)}"`:''}`;
+    return `<div class="fld ${opt.full?'full':''}"><label for="${id}">${esc(label)}${i18?` <span class="muted">(${L==='sw'?'Kiswahili':'English'})</span>`:''}</label>${opt.area?`<textarea ${attrs} rows="${opt.rows||3}">${esc(v??'')}</textarea>`:`<input ${attrs} type="${opt.type||'text'}" value="${esc(v??'')}">`}</div>`};
+  const sel=(path,label,opts)=>{const v=invGet(path);return `<div class="fld"><label>${esc(label)}</label><select data-inv="${path}" data-rerender="1">${opts.map(o=>{const[val,l]=Array.isArray(o)?o:[o,o];return `<option value="${esc(val)}" ${String(v)===String(val)?'selected':''}>${esc(l)}</option>`}).join('')}</select></div>`};
+  const col=(path,label)=>`<div class="fld"><label>${label}</label><input type="color" data-inv="${path}" value="${esc(invGet(path)||'#000000')}" style="padding:4px;height:44px"></div>`;
+  const img=(field,label)=>{const id=invGet(field);return `<div class="fld"><label>${label}</label>${id?`<div style="display:flex;gap:10px;align-items:center"><img src="${esc(gwUrl()+'/m/'+id)}" alt="" style="width:84px;height:64px;object-fit:cover;border-radius:10px"><button class="btn sm" data-a="invUpload" data-f="${field}">Change</button><button class="btn sm bad" data-a="invMediaDel" data-f="${field}">Remove</button></div>`:`<button class="btn sm" data-a="invUpload" data-f="${field}" ${waReady()?'':'disabled'}>${ic('up',15)} Upload photo</button>`}</div>`};
+  const grp=(title,inner,open)=>`<details class="card invgrp" ${open?'open':''}><summary class="b">${title}</summary><div class="form" style="margin-top:12px">${inner}</div></details>`;
+  const ev=c.events||[];
+  const form=
+  grp('Template',`<div class="full tplgrid">${Object.entries(INV_TPL).map(([k,t])=>`<button class="tplcard ${c.template===k?'on':''}" data-a="invTpl" data-t="${k}" style="background:${t.theme.bg};color:${t.theme.text};border-color:${c.template===k?t.theme.primary:'transparent'}"><span style="font-family:'${t.theme.script}',cursive;font-size:26px;color:${t.theme.text}">N &amp; B</span><span class="sw2"><i style="background:${t.theme.primary}"></i><i style="background:${t.theme.accent}"></i><i style="background:${t.theme.surface}"></i></span><b style="color:${t.theme.primary}">${t.label}</b><small style="color:${t.theme.muted}">${t.sub}</small></button>`).join('')}</div>`,true)+
+  grp('Colours, fonts & opening',col('theme.bg','Background')+col('theme.surface','Cards')+col('theme.text','Text')+col('theme.primary','Main colour')+col('theme.accent','Accent')+col('theme.seal','Wax seal')+col('theme.envelope','Envelope')+
+    sel('theme.head','Heading font',INV_HEAD)+sel('theme.body','Body font',INV_BODY)+sel('theme.script','Names font',INV_SCRIPT)+sel('opening.style','Opening effect',INV_OPEN)+f('opening.initials','Seal initials',{ph:'N&B'})+
+    `<div class="full btns"><button class="btn sm" data-a="invReplay">Replay opening in preview</button></div>`)+
+  grp('Language',sel('lang','Languages on the invitation',[['both','Kiswahili & English (guest can switch)'],['sw','Kiswahili only'],['en','English only']])+sel('primary','Shown first',[['sw','Kiswahili'],['en','English']])+
+    `<div class="fld full"><label>Editing texts in</label><div class="chips">${[['sw','Kiswahili'],['en','English']].map(([k,l])=>`<button class="chip ${L===k?'on':''}" data-a="ui" data-k="invEditLang" data-v="${k}">${l}</button>`).join('')}</div><div class="small muted">Write each text in both languages. If one is empty, guests see the other.</div></div>`,true)+
+  grp('Couple & wording',f('names','Couple names',{i18n:1})+f('headline','Headline',{i18n:1})+f('intro','Introduction',{i18n:1,area:1,full:1})+f('hashtag','Hashtag',{ph:'#NeemaNaBaraka2027'}),true)+
+  grp('Date & RSVP',f('date','Wedding date',{type:'date'})+f('time','Start time',{type:'time'})+f('deadline','RSVP deadline',{type:'date'})+f('rsvpNote','Note above the RSVP form',{i18n:1,area:1,full:1,rows:2}))+
+  grp(`Programme & venues (${ev.length})`,`<p class="small muted full" style="margin:0">Each item is a wedding function. You choose per guest which functions they are invited to.</p>`+ev.map((e,i)=>`<div class="full card" style="padding:12px"><div class="form">
+      ${f(`events.${i}.name`,'Function name',{i18n:1})}${f(`events.${i}.date`,'Date',{type:'date'})}${f(`events.${i}.time`,'Starts',{type:'time'})}${f(`events.${i}.end`,'Ends',{type:'time'})}
+      ${f(`events.${i}.venue`,'Venue')}${f(`events.${i}.address`,'Address / area')}${f(`events.${i}.map`,'Google Maps link (optional)',{ph:'https://maps.app.goo.gl/…',full:1})}${f(`events.${i}.note`,'Note (parking, entry…)',{i18n:1,full:1})}
+      <div class="full btns"><button class="btn sm" data-a="invEvMove" data-i="${i}" data-d="-1" ${i?'':'disabled'}>↑</button><button class="btn sm" data-a="invEvMove" data-i="${i}" data-d="1" ${i<ev.length-1?'':'disabled'}>↓</button><button class="btn sm bad" data-a="invEvDel" data-i="${i}" ${ev.length>1?'':'disabled'}>Remove</button></div></div></div>`).join('')+
+    `<div class="full"><button class="btn sm" data-a="invEvAdd">${ic('plus',15)} Add function</button></div>`)+
+  grp('Photos, music & video',img('cover','Cover photo (also the WhatsApp preview image)')+img('storyPhoto','Story photo')+
+    `<div class="fld full"><label>Gallery (${(c.gallery||[]).length} photos)</label><div style="display:flex;flex-wrap:wrap;gap:8px">${(c.gallery||[]).map((id,i)=>`<div style="position:relative"><img src="${esc(gwUrl()+'/m/'+id)}" alt="" style="width:76px;height:76px;object-fit:cover;border-radius:10px"><button class="ibtn" style="position:absolute;top:-8px;right:-8px;width:28px;height:28px" data-a="invGalDel" data-i="${i}" aria-label="Remove photo">${ic('x',14)}</button></div>`).join('')}
+     <button class="btn sm" data-a="invUpload" data-f="gallery" ${waReady()?'':'disabled'}>${ic('plus',15)} Add photos</button></div></div>
+    <div class="fld full"><label>Background music</label>${c.music&&c.music.id?`<div class="btns"><span class="pill p-ok">${esc(c.music.title||'Music uploaded')}</span><button class="btn sm" data-a="invUpload" data-f="music">Change</button><button class="btn sm bad" data-a="invMediaDel" data-f="music">Remove</button></div>`:`<button class="btn sm" data-a="invUpload" data-f="music" ${waReady()?'':'disabled'}>${ic('up',15)} Upload MP3 or M4A (max 4 MB)</button>`}<div class="small muted">Plays after the guest taps to open.</div></div>`+
+    f('video','Video link (YouTube or Vimeo)',{ph:'https://youtu.be/…',full:1}))+
+  grp('Story, dress code & gifts',f('storyTitle','Story title',{i18n:1})+f('story','Our story',{i18n:1,area:1,full:1,rows:4})+f('dress.text','Dress code',{i18n:1,area:1,full:1,rows:2})+
+    `<div class="fld full"><label for="iv_colors">Dress-code colours (hex, separated by commas)</label><input id="iv_colors" data-inv-colors="1" value="${esc((c.dress&&c.dress.colors||[]).join(', '))}" placeholder="#13204a, #c9a54b"></div>`+
+    f('gifts.text','Gifts & contributions text',{i18n:1,area:1,full:1,rows:2})+
+    `<div class="fld full"><label for="iv_acc">Payment details, one per line: Label: number</label><textarea id="iv_acc" data-inv-accounts="1" rows="3" placeholder="M-Pesa (Peter Mrema): 0759 118 330">${esc((c.gifts&&c.gifts.accounts||[]).map(a=>a.label+': '+a.value).join('\n'))}</textarea></div>`)+
+  grp(`Contacts on the invitation (${(c.contacts||[]).length})`,`<div class="opts full">${S.contacts.map(p=>`<label><input type="checkbox" data-a2="invContact" data-id="${p.id}" ${(c.contacts||[]).some(x=>x.ref===p.id)?'checked':''}>${esc(p.name)} (${esc(p.role)})</label>`).join('')||'<span class="small muted">Add people in Contacts & team first.</span>'}</div>`)+
+  grp('Sections: show, hide & reorder',`<div class="full">${(c.sections||[]).map((s,i)=>`<div class="row" style="cursor:default"><label style="display:flex;gap:10px;align-items:center;flex:1;margin:0;color:var(--tx);font-weight:600"><input type="checkbox" data-inv="sections.${i}.on" ${s.on!==false?'checked':''} ${s.id==='hero'?'disabled':''} style="width:20px;height:20px">${esc((INV_SECTIONS.find(x=>x[0]===s.id)||[s.id,s.id])[1])}</label>
+      <button class="ibtn" data-a="invSecMove" data-i="${i}" data-d="-1" aria-label="Move up" ${i?'':'disabled'}>↑</button><button class="ibtn" data-a="invSecMove" data-i="${i}" data-d="1" aria-label="Move down" ${i<c.sections.length-1?'':'disabled'}>↓</button></div>`).join('')}</div>`)+
+  grp('WhatsApp message',f('share','Message sent with each link',{i18n:1,area:1,full:1,rows:3})+`<p class="small muted full" style="margin:0">{name} = guest's name, {couple} = couple, {date} = wedding date, {link} = their personal link.</p>`);
+  return `<div class="inv-grid"><div>${form}</div><div class="inv-side"><div class="card" style="padding:12px"><div class="btns" style="margin-bottom:8px">${['phone','desktop'].map(k=>`<button class="chip ${(UI.invDev||'phone')===k?'on':''}" data-a="ui" data-k="invDev" data-v="${k}">${k==='phone'?'Phone':'Desktop'}</button>`).join('')}</div>${invFrame(UI.invDev||'phone')}</div></div></div>`;
+}
+
+const invStatus=g=>{const v=g.inv;if(!v)return ['No link',''];if(v.status==='revoked')return ['Revoked','p-bad'];if(v.rsvp){const y=(v.rsvp.responses||[]).filter(r=>r.attending);return y.length?['Coming · '+Math.max(...y.map(r=>r.count||1)),'p-ok']:['Declined','p-bad']}if(v.visits)return ['Opened '+v.visits+'×','p-acc'];if(v.sharedAt)return ['Shared','p-warn'];return ['Not shared','']};
+function invLinks(){const I=INV();let L=S.guests.slice().sort((a,b)=>a.name.localeCompare(b.name));
+  if(UI.invQ)L=L.filter(g=>(g.name+' '+(g.phone||'')).toLowerCase().includes(UI.invQ.toLowerCase()));
+  const F=UI.invF=UI.invF||'All';const m={'No link':g=>!g.inv,'Not shared':g=>g.inv&&g.inv.status!=='revoked'&&!g.inv.sharedAt,'Opened':g=>g.inv&&g.inv.visits,'Replied':g=>g.inv&&g.inv.rsvp,'No reply':g=>g.inv&&g.inv.status!=='revoked'&&!g.inv.rsvp,'Revoked':g=>g.inv&&g.inv.status==='revoked'};if(m[F])L=L.filter(m[F]);
+  const none=S.guests.filter(g=>!g.inv).length;
+  return `<div class="card" style="margin:6px 0 12px"><div class="btns"><button class="btn sm pri" data-a="invMakeAll" ${none?'':'disabled'}>${ic('plus',15)} Create links for ${none} guest${none===1?'':'s'} without one</button><button class="btn sm" data-a="invExport">${ic('down',15)} Export links (CSV)</button><button class="btn sm" data-a="invSync">Sync links</button></div>
+   <p class="small muted" style="margin:8px 0 0">Each guest or family gets one private link, tied to their record. Seats default to the number of people on the guest record. ${I.status==='published'?'':'<b>Publish the invitation before sending links.</b>'}</p></div>
+   <div class="fbar"><div class="search">${ic('search',18)}<input class="inp" id="invq" data-input="invQ" value="${esc(UI.invQ||'')}" placeholder="Search guests" aria-label="Search guests"></div></div>
+   ${chips('invF',['All','No link','Not shared','Opened','Replied','No reply','Revoked'])}
+   ${L.map(g=>{const [st,cl]=invStatus(g),v=g.inv;const fns=v?(v.functions&&v.functions.length?v.functions.map(invFnName).join(', '):'All functions'):'';
+     return `<div class="row" style="flex-wrap:wrap"><span class="av">${initials(g.name)}</span><div class="main"><div class="t">${esc(v&&v.label||g.name)}</div><div class="s">${v?`${v.seats} seat${v.seats===1?'':'s'} · ${esc(fns)}`:esc(g.phone||'No phone')}</div></div><div class="end"><span class="pill ${cl}">${esc(st)}</span></div>
+     <div style="flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">${!v?`<button class="btn sm" data-a="invMake" data-id="${g.id}">${ic('plus',14)} Create link</button>`:v.status==='revoked'?`<button class="btn sm" data-a="invGuest" data-id="${g.id}">Manage</button>`:
+       `${g.phone?`<a class="btn sm pri" href="${esc(invWa(g))}" target="_blank" rel="noopener" data-a="invShared" data-id="${g.id}" data-how="WhatsApp">${ic('msg',14)} WhatsApp</a>`:''}<button class="btn sm" data-a="invCopy" data-id="${g.id}">Copy link</button><button class="btn sm" data-a="invQR" data-id="${g.id}">QR code</button><button class="btn sm" data-a="invGuest" data-id="${g.id}">Seats & functions</button>`}</div></div>`}).join('')||'<div class="card empty">No guests match. Add guests in the Guests section.</div>'}`;
+}
+function invWa(g){const c=INV().content,lang=c.primary||'sw';const msg=invTx(c.share,lang).replace(/\{name\}/g,firstName(g.inv.label||g.name)).replace(/\{couple\}/g,invTx(c.names,lang)).replace(/\{date\}/g,dLong(c.date,lang)).replace(/\{link\}/g,invLink(g.inv.token));return `https://wa.me/${tzPhone(g.phone)}?text=${encodeURIComponent(msg)}`}
+
+function invStats(){const gs=S.guests.filter(g=>g.inv),act=gs.filter(g=>g.inv.status!=='revoked');const fns=invFns();
+  const fsel=UI.invSF||'';const n=f=>act.filter(f).length;
+  const rep=act.filter(g=>g.inv.rsvp);const yes=g=>(g.inv.rsvp.responses||[]).filter(r=>(!fsel||r.fn===fsel)&&r.attending);
+  const people=rep.reduce((t,g)=>t+(yes(g).length?Math.max(...yes(g).map(r=>r.count||1)):0),0);
+  const tiles=[['Links created',act.length],['Shared',n(g=>g.inv.sharedAt)],['Opened',n(g=>g.inv.visits)],['Confirmed',`${rep.filter(g=>yes(g).length).length} <small style="font-size:13px;font-weight:600">(${people} people)</small>`],['Declined',rep.filter(g=>!yes(g).length).length],['Pending',act.length-rep.length]];
+  const byFn=fns.map(e=>{let att=0,ppl=0,dec=0,inv=0;act.forEach(g=>{const f=g.inv.functions||[];if(f.length&&!f.includes(e.id))return;inv++;const r=g.inv.rsvp&&(g.inv.rsvp.responses||[]).find(x=>x.fn===e.id);if(r){if(r.attending){att++;ppl+=r.count||1}else dec++}});return [invTx(e.name,'sw'),inv,att,ppl,dec,inv-att-dec]});
+  let log=S.inviteLog.slice();const q=(UI.invLq||'').toLowerCase();if(q)log=log.filter(x=>(x.name||'').toLowerCase().includes(q));if(UI.invLt)log=log.filter(x=>x.type===UI.invLt);
+  if(UI.invFrom)log=log.filter(x=>x.at.slice(0,10)>=UI.invFrom);if(UI.invTo)log=log.filter(x=>x.at.slice(0,10)<=UI.invTo);
+  const icn={created:'plus',shared:'send',opened:'search',rsvp:'check',revoked:'x',regenerated:'edit',published:'up'};
+  return `<div class="fbar" style="margin-top:6px">${sel('invSF','All functions',fns.map(e=>[e.id,invTx(e.name,'sw')]))}<button class="btn sm" data-a="invRefresh">${ic('down',15)} Refresh from gateway</button></div>
+  <div class="grid g3" style="margin-bottom:12px">${tiles.map(([l,v])=>`<div class="card stat" style="text-align:center"><div class="v">${v}</div><div class="l">${l}</div></div>`).join('')}</div>
+  ${sec('RSVPs by function')}<div class="card scroll-x"><table class="t"><thead><tr><th>Function</th><th>Invited</th><th>Coming</th><th>People</th><th>Declined</th><th>No reply</th></tr></thead><tbody>${byFn.map(r=>`<tr>${r.map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('')||'<tr><td colspan="6">Add functions in the Design studio.</td></tr>'}</tbody></table></div>
+  ${sec('Activity')}<div class="fbar"><div class="search">${ic('search',18)}<input class="inp" id="invlq" data-input="invLq" value="${esc(UI.invLq||'')}" placeholder="Filter by guest" aria-label="Filter by guest"></div>
+   ${sel('invLt','All activity',[['created','Created'],['shared','Shared'],['opened','Opened'],['rsvp','RSVP'],['revoked','Revoked'],['regenerated','Regenerated'],['published','Published']])}
+   <input class="inp" type="date" data-set="invFrom" value="${esc(UI.invFrom||'')}" aria-label="From date" style="flex:1;min-width:130px"><input class="inp" type="date" data-set="invTo" value="${esc(UI.invTo||'')}" aria-label="To date" style="flex:1;min-width:130px"></div>
+  <div class="card">${log.slice(0,80).map(x=>`<div class="att"><span class="av" style="width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--av-bg);color:var(--av-tx);flex:none">${ic(icn[x.type]||'bell',14)}</span><div><div class="b">${esc(x.name||'Invitation')} <span class="muted small">· ${esc(x.type)}</span></div><div class="small muted">${esc(x.detail)} ${new Date(x.at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</div></div></div>`).join('')||'<div class="empty">No activity yet.</div>'}</div>`;
+}
+
+/* ---------- links & sync ---------- */
+function invPayload(){const out=[];S.guests.forEach(g=>{if(!g.inv)return;const v=g.inv;
+  out.push({token:v.token,guest:g.id,first:firstName(g.name),label:v.label||'',seats:v.seats||1,functions:v.functions||[],revoked:v.status==='revoked'});
+  (v.oldTokens||[]).forEach(t=>out.push({token:t,guest:g.id,first:'',label:'',seats:1,functions:[],revoked:true}))});
+  const I=INV();if(I.testToken)out.push({token:I.testToken,guest:'test',first:'Agnes',label:'',seats:2,functions:[],revoked:false});return out}
+async function invPost(body){const c=WACFG.get();const r=await fetch(gwUrl()+'/inv/publish',{method:'POST',headers:{'Content-Type':'application/json','X-App-Token':c.token},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw new Error(j.error||('Gateway error '+r.status));return j}
+let invSyncT;function invSyncSoon(){clearTimeout(invSyncT);invSyncT=setTimeout(()=>invSync(true),800)}
+async function invSync(quiet){if(!waReady()){if(!quiet)toast('Connect the gateway in Settings first');return false}
+  try{await invPost({eventId:'main',links:invPayload()});INV().linksSyncedAt=new Date().toISOString();Store.save('invite');if(!quiet)toast('Links synced');return true}
+  catch(e){toast('Links not synced: '+(e.message||'check the gateway'));return false}}
+function invNewLink(g,quiet){g.inv={token:invToken(),seats:Math.max(1,+g.party||1),functions:[],label:'',status:'active',createdAt:new Date().toISOString(),visits:0,oldTokens:[]};g.updatedAt=g.inv.createdAt;if(!quiet)invLog('created',g,'')}
+function invOG(c){const lang=c.primary||'sw';const ev0=(c.events||[])[0]||{};return {title:`${invTx(c.names,lang)} · ${lang==='en'?'Wedding invitation':'Mwaliko wa harusi'}`,desc:`${lang==='en'?'Dear {name}, you are invited':'Mpendwa {name}, umealikwa'} · ${dLong(c.date,lang)}${ev0.venue?' · '+ev0.venue:''}`,image:c.cover||''}}
+async function invUploadFile(f,field){const c=WACFG.get();let blob=f,mime=f.type||'';
+  if(field!=='music'){const data=await shrinkImage(f,field==='gallery'?1400:1600,.78);blob=await (await fetch(data)).blob();mime='image/jpeg'}
+  else{if(!/^audio\//.test(mime))throw new Error('Choose an MP3 or M4A audio file.');if(f.size>4*1024*1024)throw new Error('Music must be under 4 MB. Trim or compress the song first.');if(mime==='audio/x-m4a'||mime==='audio/m4a')mime='audio/mp4'}
+  const r=await fetch(gwUrl()+'/inv/media',{method:'POST',headers:{'Content-Type':mime,'X-App-Token':c.token},body:blob});const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw new Error(j.error||('Upload failed ('+r.status+')'));return j.id}
+
+/* ---------- applying replies from the gateway ---------- */
+const INV_DIET={Vegetarian:'Vegetarian',Halal:'Halal','Child meal':'Child meal','Diabetic-friendly':'Diabetic-friendly'};
+function invApply(ev,at){const g=find('guests',ev.ref);if(!g||!g.inv)return;
+  if(ev.msg&&ev.msg!==g.inv.token&&!(g.inv.oldTokens||[]).includes(ev.msg))return;
+  if(ev.action==='visit'){g.inv.visits=(g.inv.visits||0)+1;g.inv.lastVisit=at;g.inv.firstVisit=g.inv.firstVisit||at;invLog('opened',g,'')}
+  else if(ev.action==='rsvp'){let d={};try{d=JSON.parse(ev.text||'{}')}catch(e){}
+    g.inv.rsvp={...d,at};const yes=(d.responses||[]).filter(r=>r.attending);
+    g.rsvp=yes.length?'Confirmed':'Declined';if(yes.length)g.party=Math.max(...yes.map(r=>r.count||1));
+    if(d.diet&&INV_DIET[d.diet])g.meal=INV_DIET[d.diet];else if(d.diet)g.needs=((g.needs||'')+' '+d.diet).trim();
+    if(d.message){g.notes=((g.notes||'')+`\n[${fmtD(at.slice(0,10))}] ${d.message}`).trim();S.inbox.push({id:uid(),at,phone:g.phone?tzPhone(g.phone):'guest-'+g.id,name:g.name,text:'💌 '+d.message,dir:'in',read:false})}
+    const det=yes.length?yes.map(r=>`${invFnName(r.fn)}: ${r.count}`).join(', '):'declined all';
+    notify(`${g.name} ${yes.length?'will attend':'cannot attend'} (invitation): ${det}`,'invites');invLog('rsvp',g,det)}
+  g.updatedAt=at}
 
 /* ============ reminder engine ============ */
 function lastOcc(r,now){const [h,mi]=(r.time||'08:00').split(':').map(Number);
@@ -1189,7 +1365,7 @@ function seat(gid,tid){const g=find('guests',gid),t=find('tables',tid);if(!g)ret
 
 /* ============ files, import & export ============ */
 let fileHandler=null;
-$('#fileIn').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f&&fileHandler)fileHandler(f)};
+$('#fileIn').onchange=e=>{const f=e.target.files[0];e.target._files=[...e.target.files];e.target.value='';if(f&&fileHandler)fileHandler(f)};
 function pickFile(accept,cb){$('#fileIn').accept=accept||'';fileHandler=cb;$('#fileIn').click()}
 const readAs=(f,how)=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r[how](f)});
 async function shrinkImage(f,max,q){const url=await readAs(f,'readAsDataURL');const img=new Image();await new Promise(r=>{img.onload=r;img.src=url});const k=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c.toDataURL('image/jpeg',q)}
@@ -1330,6 +1506,60 @@ const A={
  rsvpSave:d=>{const g=find('guests',d.id);g.rsvp=$('#rs_s').value;g.party=Math.max(1,+$('#rs_n').value||1);g.meal=$('#rs_m').value;g.updatedAt=new Date().toISOString();Store.save('guests');notify(`${g.name} replied: ${g.rsvp}`,'guests');$('#rsvpBox').innerHTML='<p class="b" style="margin-top:14px">Thank you! Your reply has been saved.</p>'},
  backup:()=>{const o={};[...LISTS,...OBJS].forEach(k=>o[k]=S[k]);saveFile('harusi-backup-'+today()+'.json',JSON.stringify(o,null,1),'application/json')},
  restore:()=>pickFile('.json',async f=>{try{const o=JSON.parse(await readAs(f,'readAsText'));if(!confirm('Replace all current data with this backup?'))return;[...LISTS,...OBJS].forEach(k=>{if(o[k]!=null){S[k]=o[k];Store.save(k)}});render();toast('Backup restored')}catch(e){toast('That is not a valid backup file')}}),
+ invPreview:()=>{sheet(`<div class="hd"><h3 style="flex:1">Invitation preview</h3><button class="ibtn" data-a="close" aria-label="Close">${ic('x')}</button></div>
+   <div class="btns" style="margin-bottom:10px">${['phone','desktop'].map(k=>`<button class="chip ${(UI.invDev||'phone')===k?'on':''}" data-a="invDevSheet" data-v="${k}">${k==='phone'?'Phone':'Desktop'}</button>`).join('')}<button class="chip" data-a="invReplay">Replay opening</button></div>
+   <div class="inv-side" style="display:block">${invFrame(UI.invDev||'phone')}</div><p class="small muted">Preview uses a sample guest, Agnes, with 2 seats. The RSVP form works but nothing is sent.</p>`);setTimeout(invFit,30)},
+ invDevSheet:d=>{UI.invDev=d.v;A.invPreview()},
+ invReplay:()=>invPush(true),
+ invTpl:d=>{const t=INV_TPL[d.t];const c=INV().content;c.template=d.t;c.theme={...t.theme};c.opening.style=t.opening;invSave();render();invPush(true)},
+ invEvAdd:()=>{const c=INV().content;c.events.push({id:'f'+uid().slice(-6),name:{sw:'Tukio jipya',en:'New function'},date:c.date||'',time:'',end:'',venue:'',address:'',map:'',note:{sw:'',en:''}});invSave();render();invPush()},
+ invEvDel:d=>{const c=INV().content,e=c.events[+d.i];if(!confirm(`Remove “${invTx(e.name,'sw')}”? Guests invited only to it will see no programme item.`))return;c.events.splice(+d.i,1);S.guests.forEach(g=>{if(g.inv&&g.inv.functions)g.inv.functions=g.inv.functions.filter(x=>x!==e.id)});Store.save('guests');invSave();render();invPush()},
+ invEvMove:d=>{const a=INV().content.events,i=+d.i,j=i+(+d.d);if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];invSave();render();invPush()},
+ invSecMove:d=>{const a=INV().content.sections,i=+d.i,j=i+(+d.d);if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];invSave();render();invPush()},
+ invUpload:d=>{if(!waReady())return toast('Connect the gateway in Settings first');const f=d.f;$('#fileIn').multiple=f==='gallery';
+   pickFile(f==='music'?'audio/*':'image/*',async file=>{const files=f==='gallery'?[...$('#fileIn')._files||[file]]:[file];toast('Uploading…');
+     try{for(const x of files){const id=await invUploadFile(x,f);const c=INV().content;if(f==='gallery')c.gallery=[...(c.gallery||[]),id].slice(0,24);else if(f==='music')c.music={id,title:x.name.replace(/\.[^.]+$/,'').slice(0,60)};else c[f]=id}
+       invSave();render();invPush();toast('Uploaded')}catch(e){toast(e.message||'Upload failed')}finally{$('#fileIn').multiple=false}})},
+ invMediaDel:d=>{const c=INV().content;if(d.f==='music')c.music=null;else c[d.f]='';invSave();render();invPush()},
+ invGalDel:d=>{INV().content.gallery.splice(+d.i,1);invSave();render();invPush()},
+ invPublish:async()=>{if(!waReady())return toast('Connect the gateway in Settings first');const I=INV(),c=I.content;
+   if(!invTx(c.names,'sw')&&!invTx(c.names,'en'))return toast('Add the couple names first');if(!c.date)return toast('Add the wedding date first');if(!(c.events||[]).length)return toast('Add at least one function');
+   if(!I.testToken)I.testToken=invToken();toast('Publishing…');
+   try{const j=await invPost({eventId:'main',content:{...c,og:invOG(c)},links:invPayload()});I.status='published';I.version=j.version;I.publishedAt=new Date().toISOString();I.dirty=false;Store.save('invite');invLog('published',null,'Version '+j.version);render();toast('Published')}
+   catch(e){toast('Not published: '+(e.message||'check the gateway'))}},
+ invMake:d=>{const g=find('guests',d.id);if(!g)return;invNewLink(g);Store.save('guests');render();invSyncSoon();toast('Link created')},
+ invMakeAll:()=>{const L=S.guests.filter(g=>!g.inv);if(!L.length)return;if(!confirm(`Create personal links for ${L.length} guests?`))return;L.forEach(g=>invNewLink(g,true));invLog('created',null,L.length+' links');Store.save('guests');render();invSync()},
+ invSync:()=>invSync(false),
+ invShared:d=>{const g=find('guests',d.id);if(!g||!g.inv)return 'follow';g.inv.sharedAt=g.inv.sharedAt||new Date().toISOString();g.inv.shareCount=(g.inv.shareCount||0)+1;Store.save('guests');invLog('shared',g,d.how||'');setTimeout(render,300);return 'follow'},
+ invCopy:async d=>{const g=find('guests',d.id);if(!g||!g.inv)return;const link=invLink(g.inv.token);try{await navigator.clipboard.writeText(link);toast('Link copied')}catch(e){prompt('Copy this link:',link)}A.invShared({id:g.id,how:'Copied'})},
+ invQR:async d=>{const g=find('guests',d.id);if(!g||!g.inv)return;
+   sheet(`<div class="hd"><div style="flex:1"><h3>QR code</h3><div class="small muted">${esc(g.inv.label||g.name)}</div></div><button class="ibtn" data-a="close" aria-label="Close">${ic('x')}</button></div><div class="qrbox"><canvas id="qrc" width="720" height="860"></canvas></div><div class="btns" style="margin-top:12px;justify-content:center"><button class="btn pri sm" data-a="invQRdl" data-id="${g.id}">${ic('down',15)} Save image</button></div><p class="small muted" style="text-align:center">Print it on the card or show it on screen. Scanning opens ${esc(firstName(g.name))}'s personal invitation.</p>`);
+   try{await loadScript('https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js');const q=qrcode(0,'M');q.addData(invLink(g.inv.token));q.make();
+     const cv=$('#qrc'),x=cv.getContext('2d'),n=q.getModuleCount(),pad=60,size=720-pad*2,cell=size/n,th=INV().content.theme||{};
+     x.fillStyle='#fff';x.fillRect(0,0,720,860);x.fillStyle='#111';for(let r=0;r<n;r++)for(let c2=0;c2<n;c2++)if(q.isDark(r,c2))x.fillRect(pad+c2*cell,pad+r*cell,Math.ceil(cell),Math.ceil(cell));
+     x.fillStyle=th.primary||'#111';x.font='600 34px Georgia,serif';x.textAlign='center';x.fillText(invTx(INV().content.names,'sw'),360,760);x.fillStyle='#555';x.font='26px system-ui,sans-serif';x.fillText(g.inv.label||g.name,360,808)}
+   catch(e){toast('Could not load the QR tool. Check the internet.')}},
+ invQRdl:d=>{const g=find('guests',d.id);const cv=$('#qrc');if(!cv)return;cv.toBlob(b=>saveFile(`QR ${(g.inv.label||g.name).replace(/[^\w ]/g,'')}.png`,b,'image/png'),'image/png')},
+ invGuest:d=>{const g=find('guests',d.id);if(!g||!g.inv)return;const v=g.inv,fns=invFns();
+   sheet(`<div class="hd"><div style="flex:1"><h3>${esc(g.name)}</h3><div class="small muted">Personal invitation link</div></div><button class="ibtn" data-a="close" aria-label="Close">${ic('x')}</button></div>
+   <div class="form"><div class="fld full"><label for="ig_label">Name on the invitation (e.g. a family)</label><input id="ig_label" value="${esc(v.label||'')}" placeholder="${esc(g.name)}"></div>
+   <div class="fld"><label for="ig_seats">Seats allowed</label><input id="ig_seats" type="number" min="1" max="50" value="${v.seats||1}"></div><div class="fld"><label>Status</label><div style="padding-top:10px">${invStatus(g).map((x,i)=>i?'':`<span class="pill ${invStatus(g)[1]}">${esc(x)}</span>`).join('')}</div></div>
+   <div class="fld multi"><label>Invited to (leave all unticked for every function)</label><div class="opts">${fns.map(e=>`<label><input type="checkbox" name="ig_fn" value="${esc(e.id)}" ${(v.functions||[]).includes(e.id)?'checked':''}>${esc(invTx(e.name,'sw'))}</label>`).join('')}</div></div>
+   ${v.rsvp?`<div class="full card small"><b>RSVP</b> ${new Date(v.rsvp.at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}<br>${(v.rsvp.responses||[]).map(r=>`${esc(invFnName(r.fn))}: ${r.attending?r.count+' coming':'not coming'}`).join('<br>')}${v.rsvp.diet?'<br>Diet: '+esc(v.rsvp.diet):''}${v.rsvp.message?'<br>“'+esc(v.rsvp.message)+'”':''}</div>`:''}
+   <div class="full small muted">Opened ${v.visits||0} time${v.visits===1?'':'s'}${v.lastVisit?', last '+fmtD(v.lastVisit.slice(0,10)):''}. ${v.sharedAt?'Shared '+fmtD(v.sharedAt.slice(0,10))+'.':'Not shared yet.'}</div>
+   <div class="err full" id="ig_err"></div>
+   <div class="btns full"><button class="btn pri" data-a="invGuestSave" data-id="${g.id}">Save</button>${v.status==='revoked'?`<button class="btn" data-a="invRestore" data-id="${g.id}">Restore link</button>`:`<button class="btn" data-a="invRegen" data-id="${g.id}">New link</button><button class="btn bad" data-a="invRevoke" data-id="${g.id}">Revoke link</button>`}</div></div>`)},
+ invGuestSave:d=>{const g=find('guests',d.id);const seats=parseInt($('#ig_seats').value,10);if(!(seats>=1&&seats<=50))return $('#ig_err').textContent='Seats must be between 1 and 50.';
+   g.inv.seats=seats;g.inv.label=$('#ig_label').value.trim().slice(0,60);g.inv.functions=[...document.querySelectorAll('[name=ig_fn]:checked')].map(i=>i.value);g.updatedAt=new Date().toISOString();Store.save('guests');close();render();invSync(true);toast('Saved')},
+ invRevoke:d=>{const g=find('guests',d.id);if(!confirm(`Revoke ${g.name}'s link? It stops working immediately.`))return;g.inv.status='revoked';Store.save('guests');invLog('revoked',g,'');close();render();invSync(true);toast('Link revoked')},
+ invRestore:d=>{const g=find('guests',d.id);g.inv.status='active';Store.save('guests');close();render();invSync(true);toast('Link restored')},
+ invRegen:d=>{const g=find('guests',d.id);if(!confirm(`Create a new link for ${g.name}? The old link stops working, so you will need to send the new one.`))return;
+   g.inv.oldTokens=[...(g.inv.oldTokens||[]),g.inv.token].slice(-10);g.inv.token=invToken();g.inv.sharedAt=null;g.inv.status='active';Store.save('guests');invLog('regenerated',g,'');close();render();invSync(true);toast('New link created')},
+ invExport:()=>{const rows=S.guests.filter(g=>g.inv&&g.inv.status!=='revoked').map(g=>[g.name,g.inv.label||'',g.phone||'',g.inv.seats,(g.inv.functions||[]).map(invFnName).join(' / ')||'All',invLink(g.inv.token),invStatus(g)[0]]);saveFile('invitation-links.csv',toCSV(['Guest','Name on invitation','Phone','Seats','Functions','Link','Status'],rows),'text/csv')},
+ invRefresh:async()=>{if(!waReady())return toast('Connect the gateway in Settings first');toast('Refreshing…');await waPoll();
+   try{const {r,j}=await waApi('/inv/stats?event=main');if(!r.ok||!j.ok)throw 0;const by={};S.guests.forEach(g=>{if(g.inv)by[g.inv.token]=g});
+     (j.links||[]).forEach(x=>{const g=by[x.token];if(!g)return;if(x.vcount!=null)g.inv.visits=Math.max(g.inv.visits||0,x.vcount);if(x.vlast)g.inv.lastVisit=new Date(x.vlast).toISOString();if(x.rsvp&&(!g.inv.rsvp||(g.inv.rsvp.at||0)<x.rsvp.at))invApply({kind:'invite',action:'rsvp',ref:g.id,msg:x.token,text:JSON.stringify(x.rsvp)},new Date(x.rsvp.at).toISOString())});
+     Store.save('guests');render();toast('Up to date')}catch(e){toast('Could not reach the gateway')}},
  stdCats:()=>{BUD_CATS.forEach(n=>{if(!S.categories.some(c=>c.name===n))S.categories.push({id:uid(),name:n,expected:0,createdAt:new Date().toISOString(),createdBy:ROLE})});Store.save('categories');audit('Added','categories','Standard categories','');render();toast('Categories added. Tap one to set its expected cost.')},
  wipe:()=>{if(!confirm('Delete ALL wedding data for everyone using this app? This cannot be undone.'))return;if(prompt('Type DELETE to confirm')!=='DELETE')return;
    S.documents.forEach(x=>x.fileId&&Store.delFile(x.fileId));LISTS.forEach(k=>{S[k]=[];Store.save(k)});OBJS.forEach(k=>{S[k]={};Store.save(k)});render();toast('All data deleted')},
@@ -1346,13 +1576,19 @@ document.addEventListener('click',ev=>{
 });
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape')close();if(ev.key==='Enter'&&ev.target.matches('[role=button][data-a]'))ev.target.click()});
 document.addEventListener('change',ev=>{const t=ev.target;
+  if(t.dataset.inv&&(t.type==='checkbox'||t.tagName==='SELECT'||t.type==='color'||t.type==='date'||t.type==='time')){invSet(t.dataset.inv,t.type==='checkbox'?t.checked:t.value);invSave();if(t.dataset.rerender)render();invPush(t.dataset.inv==='opening.style');return}
+  if(t.dataset.a2==='invContact'){const c=INV().content,p=find('contacts',t.dataset.id);c.contacts=(c.contacts||[]).filter(x=>x.ref!==t.dataset.id);if(t.checked&&p)c.contacts.push({ref:p.id,name:p.name,role:p.role||'',phone:p.phone||''});invSave();invPush();return}
   if(t.dataset.set){UI[t.dataset.set]=t.value;render()}
   const a=t.dataset.a2;
   if(a==='setRole'){ROLE=t.value;try{localStorage.setItem('harusi:role',ROLE)}catch(e){}render();toast('Viewing as '+ROLE_LABEL[ROLE])}
   if(a==='perm'){const A2=JSON.parse(JSON.stringify(access()));const L=new Set(A2[t.dataset.r]||[]);t.checked?L.add(t.dataset.m):L.delete(t.dataset.m);A2[t.dataset.r]=[...L];S.access=A2;Store.save('access')}
   if(a==='setBudget'){S.profile={...S.profile,totalBudget:Math.max(0,+t.value||0)};Store.save('profile');audit('Edited','categories','Total budget',money(t.value));render()}
   if(a==='msgStatus'){const m=find('messages',t.dataset.id);m.status=t.value;Store.save('messages');render()}});
-document.addEventListener('input',ev=>{const t=ev.target;if(t.dataset.input){UI[t.dataset.input]=t.value;UI._focus=t.id;UI._pos=t.selectionStart;render()}});
+document.addEventListener('input',ev=>{const t=ev.target;
+  if(t.dataset.inv&&t.type!=='checkbox'&&t.tagName!=='SELECT'){const L=UI.invEditLang||'sw';if(t.dataset.i18n){const cur=invGet(t.dataset.inv);invSet(t.dataset.inv,{...(cur&&typeof cur==='object'?cur:{sw:'',en:''}),[L]:t.value})}else invSet(t.dataset.inv,t.value);invSave();invPush();return}
+  if(t.dataset.invColors){invSet('dress.colors',t.value.split(/[,\s]+/).map(x=>x.trim()).filter(x=>/^#[0-9a-f]{3,8}$/i.test(x)).slice(0,6));invSave();invPush();return}
+  if(t.dataset.invAccounts){invSet('gifts.accounts',t.value.split('\n').map(l=>{const i=l.indexOf(':');return i>0?{label:l.slice(0,i).trim().slice(0,60),value:l.slice(i+1).trim().slice(0,80)}:null}).filter(x=>x&&x.label&&x.value).slice(0,8));invSave();invPush();return}
+  if(t.dataset.input){UI[t.dataset.input]=t.value;UI._focus=t.id;UI._pos=t.selectionStart;render()}});
 /* drag and drop: timeline + seating */
 document.addEventListener('dragstart',ev=>{const t=ev.target.closest('[data-drag],[data-dragg]');if(!t)return;ev.dataTransfer.setData('text/plain',t.dataset.drag||('g:'+t.dataset.dragg));ev.dataTransfer.effectAllowed='move'});
 document.addEventListener('dragover',ev=>{const z=ev.target.closest('[data-drop],[data-drop-table]');if(z){ev.preventDefault();document.querySelectorAll('.drop').forEach(x=>x.classList.remove('drop'));z.classList.add('drop')}});

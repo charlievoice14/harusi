@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="sw">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mwaliko · Invitation</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b1430">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link id="fontlink" rel="stylesheet" href="">
+<style>
+:root{--bg:#0b1430;--surface:#121e44;--text:#f6efe1;--muted:#b9b2a3;--primary:#c9a54b;--accent:#e8d9b0;--head:'Cormorant Garamond',Georgia,serif;--body:'Montserrat',system-ui,sans-serif;--script:'Great Vibes',cursive;--radius:18px}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--body);-webkit-font-smoothing:antialiased;line-height:1.6}
+body{padding-bottom:env(safe-area-inset-bottom)}
+img{max-width:100%;display:block}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--primary)}
+:focus-visible{outline:2px solid var(--primary);outline-offset:3px}
+.wrap{max-width:720px;margin:0 auto;padding:0 22px}
+.sec{padding:64px 0;text-align:center;position:relative}
+.sec h2{font-family:var(--head);font-weight:500;font-size:clamp(28px,6vw,40px);margin:0 0 6px;letter-spacing:.01em}
+.kicker{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--primary);margin-bottom:10px}
+.lead{color:var(--muted);max-width:52ch;margin:0 auto;white-space:pre-line}
+.orn{display:flex;align-items:center;justify-content:center;gap:12px;color:var(--primary);margin:14px auto 22px}
+.orn i{display:block;height:1px;width:64px;background:currentColor;opacity:.7}
+.orn svg{width:26px;height:26px}
+.card{background:var(--surface);border-radius:var(--radius);padding:22px;border:1px solid color-mix(in srgb,var(--primary) 22%,transparent);text-align:left}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 20px;border-radius:999px;border:1px solid var(--primary);background:transparent;color:var(--primary);cursor:pointer;font-weight:600;font-size:14px;text-decoration:none;min-height:46px}
+.btn.solid{background:var(--primary);color:var(--bg)}
+.btn.sm{padding:8px 14px;min-height:38px;font-size:13px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.muted{color:var(--muted)}.small{font-size:13px}
+/* top bar */
+.bar{position:fixed;top:calc(10px + env(safe-area-inset-top));right:12px;z-index:40;display:flex;gap:8px}
+.chipb{width:44px;height:44px;border-radius:50%;border:1px solid color-mix(in srgb,var(--primary) 50%,transparent);background:color-mix(in srgb,var(--bg) 70%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--primary);display:grid;place-items:center;cursor:pointer;font-weight:700;font-size:12px}
+.chipb svg{width:18px;height:18px}
+/* hero */
+.hero{min-height:100svh;display:flex;align-items:flex-end;justify-content:center;position:relative;overflow:hidden;text-align:center}
+.hero .bgimg{position:absolute;inset:0;background-size:cover;background-position:center;transform:scale(1.06);transition:transform 6s ease-out}
+.hero.in .bgimg{transform:scale(1)}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 20%,transparent) 0%,color-mix(in srgb,var(--bg) 55%,transparent) 45%,var(--bg) 100%)}
+.hero .in-wrap{position:relative;z-index:1;padding:0 24px calc(70px + env(safe-area-inset-bottom));max-width:720px}
+.dear{font-family:var(--head);font-style:italic;font-size:20px;color:var(--accent)}
+.names{font-family:var(--script);font-size:clamp(54px,14vw,104px);line-height:1;margin:14px 0 6px;color:var(--text);font-weight:400}
+.headline{font-size:14px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent)}
+.when{font-family:var(--head);font-size:clamp(20px,4.6vw,26px);margin-top:14px}
+.where{color:var(--muted);font-size:14px}
+.scrollcue{margin-top:26px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+/* countdown */
+.cd{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.cd div{min-width:68px;flex:1;max-width:96px;padding:14px 6px;border-radius:16px;background:var(--surface);border:1px solid color-mix(in srgb,var(--primary) 25%,transparent)}
+.cd b{display:block;font-family:var(--head);font-size:34px;line-height:1;font-weight:500;color:var(--primary)}
+.cd span{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+/* story */
+.story{display:grid;gap:22px;align-items:center}
+.story img{border-radius:var(--radius);aspect-ratio:4/5;object-fit:cover;width:100%}
+@media(min-width:640px){.story.has-img{grid-template-columns:1fr 1.1fr;text-align:left}}
+/* gallery */
+.gal{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.gal button{padding:0;border:0;background:none;cursor:zoom-in;border-radius:12px;overflow:hidden;aspect-ratio:1}
+.gal img{width:100%;height:100%;object-fit:cover;transition:transform .4s}
+.gal button:hover img{transform:scale(1.04)}
+@media(min-width:640px){.gal{grid-template-columns:repeat(3,1fr)}}
+.lb{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:60;display:flex;align-items:center;justify-content:center;padding:20px}
+.lb img{max-height:90vh;border-radius:10px}
+/* events */
+.evs{display:grid;gap:14px}
+.ev h3{font-family:var(--head);font-size:26px;font-weight:500;margin:0 0 4px}
+.ev .meta{display:grid;gap:4px;margin:10px 0 14px;font-size:14px}
+.ev .meta div{display:flex;gap:10px;align-items:flex-start}
+.ev .meta svg{width:18px;height:18px;flex:none;margin-top:2px;color:var(--primary)}
+.ev .btns{justify-content:flex-start}
+.mapf{width:100%;height:220px;border:0;border-radius:12px;margin-top:12px}
+/* dress */
+.sw{display:flex;gap:10px;justify-content:center;margin-top:16px}
+.sw span{width:38px;height:38px;border-radius:50%;border:2px solid color-mix(in srgb,var(--text) 25%,transparent)}
+/* video */
+.vid{position:relative;padding-top:56.25%;border-radius:var(--radius);overflow:hidden}
+.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+/* rsvp */
+.rs .fn{padding:14px 0;border-bottom:1px solid color-mix(in srgb,var(--text) 12%,transparent)}
+.rs .fn:last-of-type{border-bottom:0}
+.rs .fn h4{margin:0 0 8px;font-family:var(--head);font-size:22px;font-weight:500}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg button{padding:12px;border-radius:12px;border:1px solid color-mix(in srgb,var(--primary) 40%,transparent);background:transparent;cursor:pointer;font-weight:600}
+.seg button.on{background:var(--primary);color:var(--bg);border-color:var(--primary)}
+.step{display:flex;align-items:center;gap:14px;margin-top:10px}
+.step button{width:42px;height:42px;border-radius:50%;border:1px solid var(--primary);background:transparent;color:var(--primary);font-size:20px;cursor:pointer}
+.step b{min-width:26px;text-align:center;font-size:18px}
+.fld{margin-top:14px}
+.fld label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+.fld select,.fld textarea{width:100%;padding:12px 14px;border-radius:12px;border:1px solid color-mix(in srgb,var(--text) 20%,transparent);background:color-mix(in srgb,var(--bg) 60%,transparent);font-size:16px}
+.err{color:#ff8a8a;font-size:14px;margin-top:10px}
+.done{text-align:center}
+.done .tick{width:62px;height:62px;border-radius:50%;background:var(--primary);color:var(--bg);display:grid;place-items:center;margin:0 auto 12px}
+/* gifts & contacts */
+.acc{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid color-mix(in srgb,var(--text) 10%,transparent)}
+.acc:last-child{border-bottom:0}
+.acc b{display:block;font-size:15px}
+.ppl{display:grid;gap:10px}
+.foot{padding:50px 0 80px;text-align:center}
+.foot .names{font-size:44px}
+/* opening */
+.ov{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,var(--surface),var(--bg) 70%);transition:opacity .7s ease}
+.ov.gone{opacity:0;pointer-events:none}
+.ov .hint{margin-top:30px;font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--accent);animation:pulse 2.4s ease-in-out infinite}
+.ov .to{margin-top:10px;font-family:var(--head);font-style:italic;font-size:20px;color:var(--text)}
+@keyframes pulse{50%{opacity:.45}}
+.env{position:relative;width:min(84vw,340px);aspect-ratio:3/2;cursor:pointer;perspective:900px;border:0;background:none;padding:0}
+.env .body{position:absolute;inset:0;border-radius:10px;background:var(--env,#efe6d2);box-shadow:0 30px 60px rgba(0,0,0,.45)}
+.env .body::before{content:"";position:absolute;inset:0;border-radius:10px;background:linear-gradient(155deg,transparent 49.6%,rgba(0,0,0,.08) 50%,transparent 50.4%),linear-gradient(25deg,transparent 49.6%,rgba(0,0,0,.08) 50%,transparent 50.4%)}
+.env .letter{position:absolute;left:7%;right:7%;top:8%;bottom:8%;border-radius:6px;background:#fffdf7;color:#3b3226;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--script);font-size:30px;transition:transform .9s cubic-bezier(.2,.8,.2,1) .35s}
+.env .letter span{opacity:0;transition:opacity .5s .5s}.env.open .letter span{opacity:1}
+.env .flap{position:absolute;left:0;right:0;top:0;height:58%;transform-origin:top;background:var(--env,#efe6d2);clip-path:polygon(0 0,100% 0,50% 100%);filter:brightness(.94);transition:transform .7s cubic-bezier(.4,0,.2,1);z-index:2;border-radius:10px 10px 0 0}
+.seal{position:absolute;left:50%;top:58%;width:70px;height:70px;margin:-35px 0 0 -35px;border-radius:50%;z-index:3;display:grid;place-items:center;color:rgba(255,255,255,.92);font-family:var(--head);font-weight:600;font-size:18px;letter-spacing:.04em;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--seal,#8e1b1b) 70%,#fff),var(--seal,#8e1b1b) 55%,color-mix(in srgb,var(--seal,#8e1b1b) 70%,#000));box-shadow:0 4px 10px rgba(0,0,0,.35),inset 0 0 0 5px color-mix(in srgb,var(--seal,#8e1b1b) 85%,#000);transition:transform .45s,opacity .45s}
+.env.open .seal{transform:scale(1.4);opacity:0}
+.env.open .flap{transform:rotateX(180deg);z-index:0}
+.env.open .letter{transform:translateY(-70%)}
+.bigseal{position:relative;width:150px;height:150px;border:0;cursor:pointer;background:none;padding:0}
+.bigseal .seal{position:static;margin:0;width:150px;height:150px;font-size:34px}
+.bigseal.open .seal{transform:scale(1.6) rotate(18deg);opacity:0}
+.cur{position:fixed;inset:0;z-index:51;display:flex;pointer-events:none}
+.cur i{flex:1;background:repeating-linear-gradient(90deg,var(--surface) 0 18px,color-mix(in srgb,var(--surface) 82%,#000) 18px 36px);transition:transform 1.1s cubic-bezier(.6,0,.2,1)}
+.cur.open i:first-child{transform:translateX(-100%)}.cur.open i:last-child{transform:translateX(100%)}
+.rv{opacity:0;transform:translateY(18px);transition:opacity .8s ease,transform .8s ease}
+.rv.in{opacity:1;transform:none}
+/* template ornaments */
+[data-tpl=kitenge] .sec::before{content:"";position:absolute;left:0;right:0;top:0;height:14px;background:linear-gradient(135deg,var(--primary) 25%,transparent 25%) -10px 0/20px 14px,linear-gradient(225deg,var(--accent) 25%,transparent 25%) -10px 0/20px 14px;opacity:.85}
+[data-tpl=kitenge] .sec:first-of-type::before{display:none}
+[data-tpl=garden] .card{border-radius:26px}
+[data-tpl=minimal] .card{border-radius:6px;border-color:color-mix(in srgb,var(--text) 14%,transparent)}
+[data-tpl=minimal] .names{letter-spacing:-.01em}
+.state{min-height:100svh;display:flex;align-items:center;justify-content:center;text-align:center;padding:30px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:14px;z-index:70}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}.rv{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div id="app"><div class="state"><div class="muted" id="loadtxt">Inapakia mwaliko… · Loading…</div></div></div>
+<script>
+"use strict";
+const GW_DEFAULT='https://harusi-wa.charlievoice14.workers.dev';
+const qs=new URLSearchParams(location.search);
+const PREVIEW=qs.get('preview')==='1';
+let GW=qs.get('gw')||GW_DEFAULT;
+const TOKEN=(qs.get('k')||'').replace(/[^A-Za-z0-9_-]/g,'');
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const L={
+ sw:{tap:'Gusa kufungua',to:'Kwa',dear:'Mpendwa',dearMany:'Wapendwa',countdown:'Zimebaki',d:'Siku',h:'Saa',m:'Dakika',s:'Sekunde',today:'Leo ndiyo siku!',story:'Hadithi yetu',gallery:'Picha zetu',events:'Ratiba',dress:'Mavazi',video:'Video',rsvp:'Thibitisha kuhudhuria',gifts:'Zawadi na michango',contacts:'Mawasiliano',directions:'Maelekezo',showMap:'Onyesha ramani',addCal:'Weka kwenye kalenda',google:'Google Calendar',ics:'Kalenda ya simu',attend:'Nitahudhuria',notAttend:'Sitaweza',people:'Mtakuja wangapi?',seats:'Nafasi {n} zimetengwa kwa ajili yako',diet:'Chakula maalum (hiari)',none:'Hakuna',message:'Ujumbe kwa maharusi (hiari)',send:'Tuma jibu',sending:'Inatuma…',thanks:'Asante! Jibu lako limepokelewa.',change:'Badilisha jibu',closed:'Muda wa kuthibitisha umeisha. Tafadhali wasiliana na waandaaji.',before:'Tafadhali thibitisha kabla ya {d}',copy:'Nakili',copied:'Imenakiliwa',share:'Shiriki',call:'Piga simu',notFound:'Mwaliko huu haupatikani. Hakikisha umefungua kiungo kamili ulichotumiwa.',revoked:'Kiungo hiki hakitumiki tena. Tafadhali omba kiungo kipya kwa waandaaji.',notPub:'Mwaliko bado haujachapishwa.',error:'Imeshindikana kuunganisha. Angalia mtandao kisha ujaribu tena.',retry:'Jaribu tena',chooseAll:'Tafadhali chagua jibu kwa kila tukio.',tooMany:'Umezidisha idadi ya nafasi ulizotengewa.',willAttend:'Atahudhuria',wontAttend:'Hatahudhuria',scroll:'Telezesha',person:'mtu',persons:'watu',when:'Lini',where:'Wapi',music:'Muziki',diets:['Hakuna','Mboga tu','Halal','Chakula cha mtoto','Kisukari','Nyingine']},
+ en:{tap:'Tap to open',to:'For',dear:'Dear',dearMany:'Dear',countdown:'Counting down',d:'Days',h:'Hours',m:'Minutes',s:'Seconds',today:'Today is the day!',story:'Our story',gallery:'Gallery',events:'Programme',dress:'Dress code',video:'Video',rsvp:'Kindly RSVP',gifts:'Gifts & contributions',contacts:'Contacts',directions:'Directions',showMap:'Show map',addCal:'Add to calendar',google:'Google Calendar',ics:'Phone calendar',attend:'Will attend',notAttend:"Can't attend",people:'How many are coming?',seats:'{n} seats reserved for you',diet:'Dietary needs (optional)',none:'None',message:'A message for the couple (optional)',send:'Send reply',sending:'Sending…',thanks:'Thank you! Your reply has been received.',change:'Change reply',closed:'RSVPs are now closed. Please contact the organisers.',before:'Please reply by {d}',copy:'Copy',copied:'Copied',share:'Share',call:'Call',notFound:'This invitation was not found. Check that you opened the full link you received.',revoked:'This link is no longer active. Please ask the organisers for a new one.',notPub:'This invitation has not been published yet.',error:"Couldn't connect. Check your internet and try again.",retry:'Try again',chooseAll:'Please choose a reply for each event.',tooMany:'That is more than the seats reserved for you.',willAttend:'Attending',wontAttend:'Not attending',scroll:'Scroll',person:'person',persons:'people',when:'When',where:'Where',music:'Music',diets:['None','Vegetarian','Halal','Child meal','Diabetic-friendly','Other']}
+};
+const DIET_VALUES=['','Vegetarian','Halal','Child meal','Diabetic-friendly','Other'];
+const ICON={pin:'M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',clock:'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 6v6l4 2',cal:'M4 5h16v16H4zM4 10h16M9 3v4M15 3v4',music:'M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM21 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z',mute:'M11 5 6 9H2v6h4l5 4zM23 9l-6 6M17 9l6 6',phone:'M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z',share:'M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M16 6l-4-4-4 4M12 2v13',check:'M20 6 9 17l-5-5',copy:'M9 9h11v11H9zM5 15H4V4h11v1',msg:'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'};
+const ic=(n,sz)=>`<svg viewBox="0 0 24 24" ${sz?`width="${sz}" height="${sz}"`:''} fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICON[n]}"/></svg>`;
+const ORN={royal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M12 3l3 9-3 9-3-9z"/><path d="M3 12h4M17 12h4"/></svg>',garden:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M12 21V8M12 12c-3 0-5-2-5-5 3 0 5 2 5 5zM12 15c3 0 5-2 5-5-3 0-5 2-5 5zM12 8c0-2 1-4 3-5"/></svg>',kitenge:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 4l4 8-4 8-4-8z" opacity=".9"/><path d="M4 12l3-3 3 3-3 3zM14 12l3-3 3 3-3 3z" opacity=".55"/></svg>',minimal:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="2"/></svg>'};
+const FONTS={'Cormorant Garamond':'Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500','Playfair Display':'Playfair+Display:ital,wght@0,400;0,600;1,400','Bodoni Moda':'Bodoni+Moda:ital,wght@0,400;0,600;1,400','Lora':'Lora:ital,wght@0,400;0,600;1,400','Montserrat':'Montserrat:wght@400;500;600','DM Sans':'DM+Sans:wght@400;500;600','Inter':'Inter:wght@400;500;600','Poppins':'Poppins:wght@400;500;600','Great Vibes':'Great+Vibes','Dancing Script':'Dancing+Script:wght@500;600','Pinyon Script':'Pinyon+Script','Parisienne':'Parisienne'};
+
+let C=null,G=null,R=null,CLOSED=false,LANG='sw',audio=null,cdTimer=null;
+const t=k=>(L[LANG]||L.sw)[k]??k;
+const tx=o=>{if(o==null)return '';if(typeof o==='string')return o;return o[LANG]||o[LANG==='sw'?'en':'sw']||''};
+const media=id=>id?`${GW}/m/${id}`:'';
+const locale=()=>LANG==='en'?'en-GB':'sw-TZ';
+const okD=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||'');
+const dLong=s=>okD(s)?new Date(s+'T00:00').toLocaleDateString(locale(),{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'';
+const dShort=s=>okD(s)?new Date(s+'T00:00').toLocaleDateString(locale(),{day:'numeric',month:'long',year:'numeric'}):'';
+function toast(m){const e=document.createElement('div');e.className='toast';e.setAttribute('role','status');e.textContent=m;document.body.appendChild(e);setTimeout(()=>e.remove(),2200)}
+
+function applyTheme(){const th=C.theme||{},r=document.documentElement.style;
+  const set=(k,v)=>{if(v)r.setProperty(k,v)};
+  set('--bg',th.bg);set('--surface',th.surface);set('--text',th.text);set('--muted',th.muted);set('--primary',th.primary);set('--accent',th.accent);
+  set('--head',`'${th.head||'Cormorant Garamond'}',Georgia,serif`);set('--body',`'${th.body||'Montserrat'}',system-ui,sans-serif`);set('--script',`'${th.script||'Great Vibes'}',cursive`);
+  set('--env',th.envelope);set('--seal',th.seal);
+  const fams=[...new Set([th.head||'Cormorant Garamond',th.body||'Montserrat',th.script||'Great Vibes'])].map(f=>FONTS[f]).filter(Boolean);
+  $('#fontlink').href='https://fonts.googleapis.com/css2?'+fams.map(f=>'family='+f).join('&')+'&display=swap';
+  document.querySelector('meta[name=theme-color]').content=th.bg||'#0b1430';
+  document.body.dataset.tpl=C.template||'royal';
+  document.title=tx(C.names)||'Mwaliko';
+  document.documentElement.lang=LANG;
+}
+const orn=()=>`<div class="orn" aria-hidden="true"><i></i>${ORN[C.template]||ORN.royal}<i></i></div>`;
+const greet=()=>{if(!G)return '';const who=G.label||G.first;return who?`${G.label?t('dearMany'):t('dear')} ${esc(who)},`:''};
+
+/* ---------- sections ---------- */
+const S={};
+S.hero=()=>{const ev0=(C.events||[])[0]||{};return `<header class="hero" id="hero">${C.cover?`<div class="bgimg" style="background-image:url('${media(C.cover)}')"></div>`:''}
+  <div class="in-wrap"><div class="dear">${greet()}</div><div class="headline" style="margin-top:12px">${esc(tx(C.headline))}</div>
+  <h1 class="names">${esc(tx(C.names))}</h1>${tx(C.intro)?`<p class="lead" style="margin-top:8px">${esc(tx(C.intro))}</p>`:''}
+  <div class="when">${esc(dLong(C.date))}${C.time?' · '+esc(C.time):''}</div><div class="where">${esc(ev0.venue||'')}</div>
+  <div class="scrollcue">${t('scroll')} ↓</div></div></header>`};
+S.countdown=()=>okD(C.date)?`<section class="sec rv"><div class="wrap"><div class="kicker">${t('countdown')}</div>${orn()}<div class="cd" id="cd"></div></div></section>`:'';
+S.story=()=>tx(C.story)?`<section class="sec rv"><div class="wrap"><div class="story ${C.storyPhoto?'has-img':''}">${C.storyPhoto?`<img src="${media(C.storyPhoto)}" alt="" loading="lazy">`:''}<div><div class="kicker">${t('story')}</div><h2>${esc(tx(C.storyTitle))||t('story')}</h2>${orn()}<p class="lead" style="${C.storyPhoto?'margin:0':''}">${esc(tx(C.story))}</p></div></div></div></section>`:'';
+S.gallery=()=>(C.gallery||[]).length?`<section class="sec rv"><div class="wrap"><div class="kicker">${t('gallery')}</div><h2>${t('gallery')}</h2>${orn()}<div class="gal">${C.gallery.map((id,i)=>`<button data-lb="${i}" aria-label="Photo ${i+1}"><img src="${media(id)}" alt="" loading="lazy"></button>`).join('')}</div></div></section>`:'';
+S.events=()=>(C.events||[]).length?`<section class="sec rv"><div class="wrap"><div class="kicker">${t('events')}</div><h2>${t('events')}</h2>${orn()}<div class="evs">${C.events.map((e,i)=>`<article class="card ev">
+  <h3>${esc(tx(e.name))}</h3>
+  <div class="meta"><div>${ic('cal')}<span>${esc(dLong(e.date||C.date))}</span></div>${e.time?`<div>${ic('clock')}<span>${esc(e.time)}${e.end?' – '+esc(e.end):''}</span></div>`:''}${e.venue||e.address?`<div>${ic('pin')}<span><b>${esc(e.venue||'')}</b>${e.address?'<br><span class="muted">'+esc(e.address)+'</span>':''}</span></div>`:''}</div>
+  ${tx(e.note)?`<p class="muted small" style="margin:0 0 12px;white-space:pre-line">${esc(tx(e.note))}</p>`:''}
+  <div class="btns">${e.venue||e.address||e.map?`<a class="btn sm" href="${esc(mapLink(e))}" target="_blank" rel="noopener">${ic('pin',16)} ${t('directions')}</a><button class="btn sm" data-map="${i}">${t('showMap')}</button>`:''}
+  ${okD(e.date||C.date)?`<a class="btn sm" href="${esc(gcal(e))}" target="_blank" rel="noopener">${ic('cal',16)} ${t('google')}</a><button class="btn sm" data-ics="${i}">${t('ics')}</button>`:''}</div>
+  <div id="map${i}"></div></article>`).join('')}</div></div></section>`:'';
+S.dress=()=>tx(C.dress&&C.dress.text)||(C.dress&&(C.dress.colors||[]).length)?`<section class="sec rv"><div class="wrap"><div class="kicker">${t('dress')}</div><h2>${t('dress')}</h2>${orn()}<p class="lead">${esc(tx(C.dress.text))}</p>${(C.dress.colors||[]).length?`<div class="sw">${C.dress.colors.map(c=>`<span style="background:${esc(c)}" title="${esc(c)}"></span>`).join('')}</div>`:''}</div></section>`:'';
+S.video=()=>{const u=embed(C.video);return u?`<section class="sec rv"><div class="wrap"><div class="kicker">${t('video')}</div><h2>${t('video')}</h2>${orn()}<div class="vid"><iframe src="${esc(u)}" title="Video" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div></div></section>`:''};
+S.rsvp=()=>`<section class="sec rv" id="rsvp"><div class="wrap"><div class="kicker">${t('rsvp')}</div><h2>${t('rsvp')}</h2>${orn()}
+  ${C.deadline&&!CLOSED?`<p class="lead" style="margin-bottom:16px">${esc(t('before').replace('{d}',dShort(C.deadline)))}${tx(C.rsvpNote)?'<br>'+esc(tx(C.rsvpNote)):''}</p>`:tx(C.rsvpNote)?`<p class="lead" style="margin-bottom:16px">${esc(tx(C.rsvpNote))}</p>`:''}
+  <div class="card rs" id="rsbox"></div></div></section>`;
+S.gifts=()=>tx(C.gifts&&C.gifts.text)||(C.gifts&&(C.gifts.accounts||[]).length)?`<section class="sec rv"><div class="wrap"><div class="kicker">${t('gifts')}</div><h2>${t('gifts')}</h2>${orn()}<p class="lead" style="margin-bottom:18px">${esc(tx(C.gifts.text))}</p>
+  ${(C.gifts.accounts||[]).length?`<div class="card">${C.gifts.accounts.map(a=>`<div class="acc"><div><span class="muted small">${esc(a.label)}</span><b>${esc(a.value)}</b></div><button class="btn sm" data-copy="${esc(a.value)}">${ic('copy',15)} ${t('copy')}</button></div>`).join('')}</div>`:''}</div></section>`:'';
+S.contacts=()=>(C.contacts||[]).length?`<section class="sec rv"><div class="wrap"><div class="kicker">${t('contacts')}</div><h2>${t('contacts')}</h2>${orn()}<div class="ppl">${C.contacts.map(p=>`<div class="card acc"><div><b>${esc(p.name)}</b><span class="muted small">${esc(p.role||'')}</span></div><div class="btns">${p.phone?`<a class="btn sm" href="tel:${esc(p.phone)}" aria-label="${t('call')} ${esc(p.name)}">${ic('phone',15)}</a><a class="btn sm" href="https://wa.me/${esc(waNum(p.phone))}" target="_blank" rel="noopener" aria-label="WhatsApp ${esc(p.name)}">${ic('msg',15)}</a>`:''}</div></div>`).join('')}</div></div></section>`:'';
+
+const waNum=p=>{let d=String(p||'').replace(/\D/g,'');if(d.startsWith('0'))d='255'+d.slice(1);return d};
+function mapLink(e){if(e.map&&/^https:\/\//.test(e.map))return e.map;return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([e.venue,e.address].filter(Boolean).join(', '))}
+function embed(u){if(!u)return '';let m=String(u).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([\w-]{11})/);if(m)return 'https://www.youtube-nocookie.com/embed/'+m[1];m=String(u).match(/vimeo\.com\/(\d+)/);if(m)return 'https://player.vimeo.com/video/'+m[1];return ''}
+function utcStamp(date,time,addH){if(!/^\d{4}-\d{2}-\d{2}$/.test(date||''))return '';const [y,mo,d]=date.split('-').map(Number);const [h,mi]=(time||'10:00').split(':').map(Number);const dt=new Date(Date.UTC(y,mo-1,d,(h||0)-3+(addH||0),mi||0));if(isNaN(dt))return '';return dt.toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'')}
+function evTimes(e){const date=e.date||C.date;const start=utcStamp(date,e.time);let end;if(e.end)end=utcStamp(date,e.end);else end=utcStamp(date,e.time,3);return [start,end]}
+function gcal(e){const [s,en]=evTimes(e);return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(tx(e.name)+' · '+tx(C.names))+'&dates='+s+'/'+en+'&location='+encodeURIComponent([e.venue,e.address].filter(Boolean).join(', '))+'&details='+encodeURIComponent(tx(C.headline))}
+function ics(e){const [s,en]=evTimes(e);const x=v=>String(v||'').replace(/[,;\\]/g,m=>'\\'+m).replace(/\n/g,'\\n');
+  const body=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Harusi//Invitation//EN','BEGIN:VEVENT','UID:'+(e.id||'ev')+'-'+(C.date||'')+'@harusi','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,''),'DTSTART:'+s,'DTEND:'+en,'SUMMARY:'+x(tx(e.name)+' · '+tx(C.names)),'LOCATION:'+x([e.venue,e.address].filter(Boolean).join(', ')),'BEGIN:VALARM','TRIGGER:-PT3H','ACTION:DISPLAY','DESCRIPTION:'+x(tx(e.name)),'END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([body],{type:'text/calendar'}));a.download=(tx(e.name)||'event').replace(/[^\w\- ]/g,'')+'.ics';document.body.appendChild(a);a.click();a.remove()}
+
+/* ---------- RSVP ---------- */
+let draft=null;
+function rsvpBox(){const box=$('#rsbox');if(!box)return;const evs=C.events||[];const seats=Math.max(1,(G&&G.seats)||1);
+  if(CLOSED&&!R){box.innerHTML=`<p class="muted" style="text-align:center;margin:0">${t('closed')}</p>`;return}
+  if(R&&!draft){const name=id=>tx((evs.find(e=>e.id===id)||{}).name);
+    box.innerHTML=`<div class="done"><div class="tick">${ic('check',30)}</div><p style="margin:0 0 12px"><b>${t('thanks')}</b></p>
+    <div class="small" style="text-align:left">${R.responses.map(r=>`<div class="acc"><span>${esc(name(r.fn))}</span><b>${r.attending?`${t('willAttend')} · ${r.count} ${r.count===1?t('person'):t('persons')}`:t('wontAttend')}</b></div>`).join('')}</div>
+    ${CLOSED?'':`<button class="btn sm" style="margin-top:14px" id="rschange">${t('change')}</button>`}</div>`;
+    const b=$('#rschange');if(b)b.onclick=()=>{draft={};(R.responses||[]).forEach(r=>draft[r.fn]={attending:r.attending,count:r.count||1});draft._diet=R.diet||'';draft._msg=R.message||'';rsvpBox()};return}
+  draft=draft||{};
+  box.innerHTML=evs.map(e=>{const d=draft[e.id]||{};return `<div class="fn" data-fn="${esc(e.id)}"><h4>${esc(tx(e.name))}</h4><div class="small muted" style="margin:-4px 0 10px">${esc(dLong(e.date||C.date))}${e.time?' · '+esc(e.time):''}</div>
+    <div class="seg"><button type="button" data-a="yes" class="${d.attending===true?'on':''}" aria-pressed="${d.attending===true}">${t('attend')}</button><button type="button" data-a="no" class="${d.attending===false?'on':''}" aria-pressed="${d.attending===false}">${t('notAttend')}</button></div>
+    ${d.attending&&seats>1?`<div class="step"><span class="small muted" style="flex:1">${t('people')}</span><button type="button" data-a="minus" aria-label="−">−</button><b>${d.count||1}</b><button type="button" data-a="plus" aria-label="+">+</button></div>`:''}</div>`}).join('')+
+   `${seats>1?`<p class="small muted" style="margin:12px 0 0">${esc(t('seats').replace('{n}',seats))}</p>`:''}
+    <div class="fld"><label for="rsdiet">${t('diet')}</label><select id="rsdiet">${DIET_VALUES.map((v,i)=>`<option value="${esc(v)}" ${draft._diet===v?'selected':''}>${esc(L[LANG].diets[i])}</option>`).join('')}</select></div>
+    <div class="fld"><label for="rsmsg">${t('message')}</label><textarea id="rsmsg" rows="3" maxlength="500">${esc(draft._msg||'')}</textarea></div>
+    <div class="err" id="rserr" role="alert"></div>
+    <div class="btns" style="margin-top:16px"><button class="btn solid" id="rssend">${t('send')}</button></div>`;
+  box.querySelectorAll('.fn').forEach(el=>{const fn=el.dataset.fn;el.onclick=ev=>{const b=ev.target.closest('button');if(!b)return;const d=draft[fn]=draft[fn]||{};
+    if(b.dataset.a==='yes'){d.attending=true;d.count=d.count||Math.min(seats,1)}else if(b.dataset.a==='no')d.attending=false;else if(b.dataset.a==='plus')d.count=Math.min(seats,(d.count||1)+1);else if(b.dataset.a==='minus')d.count=Math.max(1,(d.count||1)-1);
+    keep();rsvpBox()}});
+  const keep=()=>{const a=$('#rsdiet'),m=$('#rsmsg');if(a)draft._diet=a.value;if(m)draft._msg=m.value};
+  $('#rsdiet').onchange=keep;$('#rsmsg').oninput=keep;
+  $('#rssend').onclick=async()=>{keep();const err=$('#rserr');err.textContent='';
+    if(evs.some(e=>!draft[e.id]||typeof draft[e.id].attending!=='boolean'))return err.textContent=t('chooseAll');
+    const body={responses:evs.map(e=>({fn:e.id,attending:draft[e.id].attending,count:draft[e.id].attending?Math.min(seats,draft[e.id].count||1):0})),diet:draft._diet||'',message:draft._msg||''};
+    const b=$('#rssend');b.disabled=true;b.textContent=t('sending');
+    try{
+      if(PREVIEW){R={...body,at:Date.now()};draft=null;rsvpBox();return}
+      const r=await fetch(`${GW}/inv/${TOKEN}/rsvp`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));
+      if(!r.ok||!j.ok){err.textContent=j.error==='closed'?t('closed'):j.error==='too_many_guests'?t('tooMany'):j.error==='revoked'?t('revoked'):t('error');b.disabled=false;b.textContent=t('send');return}
+      R=j.rsvp;draft=null;rsvpBox();$('#rsvp').scrollIntoView({behavior:'smooth',block:'start'})
+    }catch(e){err.textContent=t('error');b.disabled=false;b.textContent=t('send')}};
+}
+
+/* ---------- render ---------- */
+function countdown(){const el=$('#cd');if(!el||!okD(C.date))return;clearInterval(cdTimer);
+  const target=Date.parse(C.date+'T'+(C.time||'10:00')+':00+03:00');
+  const tick=()=>{let ms=target-Date.now();if(ms<=0){el.innerHTML=`<p class="lead">${t('today')}</p>`;clearInterval(cdTimer);return}
+    const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4),s=Math.floor(ms%6e4/1e3);
+    el.innerHTML=[[d,'d'],[h,'h'],[m,'m'],[s,'s']].map(([v,k])=>`<div><b>${String(v).padStart(2,'0')}</b><span>${t(k)}</span></div>`).join('')};
+  tick();cdTimer=setInterval(tick,1000)}
+function render(){applyTheme();
+  const order=(C.sections&&C.sections.length?C.sections:['hero','countdown','story','gallery','events','dress','video','rsvp','gifts','contacts'].map(id=>({id,on:true}))).filter(s=>s.on!==false&&S[s.id]);
+  if(!order.some(s=>s.id==='hero'))order.unshift({id:'hero'});
+  const both=C.lang==='both';
+  $('#app').innerHTML=order.map(s=>S[s.id]()).join('')+
+   `<footer class="foot"><div class="wrap">${orn()}<div class="names">${esc(tx(C.names))}</div><div class="muted">${esc(dLong(C.date))}</div>${C.hashtag?`<div style="margin-top:8px;color:var(--primary)">${esc(C.hashtag)}</div>`:''}
+    <div class="btns" style="margin-top:18px"><button class="btn sm" id="sharebtn">${ic('share',15)} ${t('share')}</button></div></div></footer>
+   <div class="bar">${both?`<button class="chipb" id="langbtn" aria-label="Language">${LANG==='sw'?'EN':'SW'}</button>`:''}${C.music&&C.music.id?`<button class="chipb" id="musicbtn" aria-label="${t('music')}">${ic(audio&&!audio.paused?'music':'mute')}</button>`:''}</div>`;
+  countdown();rsvpBox();wire();
+  const io='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12}):null;
+  document.querySelectorAll('.rv').forEach(el=>io?io.observe(el):el.classList.add('in'));
+  requestAnimationFrame(()=>{const h=$('#hero');if(h)h.classList.add('in')});
+}
+function wire(){
+  document.querySelectorAll('[data-lb]').forEach(b=>b.onclick=()=>{const id=C.gallery[+b.dataset.lb];const o=document.createElement('div');o.className='lb';o.innerHTML=`<img src="${media(id)}" alt="">`;o.onclick=()=>o.remove();document.body.appendChild(o)});
+  document.querySelectorAll('[data-map]').forEach(b=>b.onclick=()=>{const e=C.events[+b.dataset.map];const box=$('#map'+b.dataset.map);box.innerHTML=box.innerHTML?'':`<iframe class="mapf" loading="lazy" title="Map" src="https://www.google.com/maps?q=${encodeURIComponent([e.venue,e.address].filter(Boolean).join(', '))}&output=embed"></iframe>`});
+  document.querySelectorAll('[data-ics]').forEach(b=>b.onclick=()=>ics(C.events[+b.dataset.ics]));
+  document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.copy);toast(t('copied'))}catch(e){toast(b.dataset.copy)}});
+  const lb=$('#langbtn');if(lb)lb.onclick=()=>{LANG=LANG==='sw'?'en':'sw';try{localStorage.setItem('inv:lang',LANG)}catch(e){};render()};
+  const mb=$('#musicbtn');if(mb)mb.onclick=()=>{if(!audio)return;if(audio.paused)audio.play().catch(()=>{});else audio.pause();mb.innerHTML=ic(audio.paused?'mute':'music')};
+  const sb=$('#sharebtn');if(sb)sb.onclick=async()=>{const text=`${tx(C.names)} · ${dLong(C.date)}${C.hashtag?' '+C.hashtag:''}`;try{if(navigator.share)await navigator.share({title:tx(C.names),text});else{await navigator.clipboard.writeText(text);toast(t('copied'))}}catch(e){}};
+}
+function startMusic(){if(!C.music||!C.music.id||audio)return;audio=new Audio(media(C.music.id));audio.loop=true;audio.volume=.6;audio.play().catch(()=>{});audio.onplay=audio.onpause=()=>{const b=$('#musicbtn');if(b)b.innerHTML=ic(audio.paused?'mute':'music')}}
+function opening(skip){const st=(C.opening&&C.opening.style)||'envelope';if(skip||st==='none'){startMusic();return}
+  const init=esc((C.opening&&C.opening.initials)||'');const ov=document.createElement('div');ov.className='ov';
+  const who=G&&(G.label||G.first)?`<div class="to">${t('to')} ${esc(G.label||G.first)}</div>`:'';
+  if(st==='envelope')ov.innerHTML=`<button class="env" aria-label="${t('tap')}"><span class="body"></span><span class="letter"><span>${esc(tx(C.names))}</span></span><span class="flap"></span><span class="seal">${init}</span></button>${who}<div class="hint">${t('tap')}</div>`;
+  else if(st==='seal')ov.innerHTML=`<button class="bigseal" aria-label="${t('tap')}"><span class="seal">${init}</span></button>${who}<div class="hint">${t('tap')}</div>`;
+  else ov.innerHTML=`<div class="cur" aria-hidden="true"><i></i><i></i></div><button class="btn solid" style="position:relative;z-index:52">${t('tap')}</button>${who}`;
+  document.body.appendChild(ov);
+  const go=()=>{startMusic();const el=ov.querySelector('.env,.bigseal,.cur');if(el)el.classList.add('open');setTimeout(()=>ov.classList.add('gone'),st==='curtain'?700:1250);setTimeout(()=>ov.remove(),2100)};
+  ov.querySelector('button').addEventListener('click',go,{once:true});
+}
+function showState(msg,retry){$('#app').innerHTML=`<div class="state"><div><p class="lead" style="font-size:17px">${esc(msg)}</p>${retry?`<button class="btn" style="margin-top:16px" id="retry">${t('retry')}</button>`:''}</div></div>`;const r=$('#retry');if(r)r.onclick=load}
+function pickLang(){let saved='';try{saved=localStorage.getItem('inv:lang')||''}catch(e){}
+  if(C.lang==='en')LANG='en';else if(C.lang==='sw')LANG='sw';else LANG=saved||((navigator.language||'').toLowerCase().startsWith('sw')?'sw':(C.primary||'sw'))}
+async function load(){
+  if(!TOKEN){LANG='sw';showState(L.sw.notFound+' · '+L.en.notFound);return}
+  try{const r=await fetch(`${GW}/inv/${TOKEN}`);const j=await r.json().catch(()=>({}));
+    if(!r.ok||!j.ok){const m=j.error==='revoked'?'revoked':j.error==='not_published'?'notPub':j.error==='not_found'?'notFound':'error';showState(L.sw[m]+'\n\n'+L.en[m],m==='error');return}
+    C=j.invitation;G=j.guest;R=j.rsvp;CLOSED=!!j.closed;pickLang();render();opening(false)}
+  catch(e){showState(L.sw.error+'\n\n'+L.en.error,true)}}
+if(PREVIEW){
+  window.addEventListener('message',ev=>{if(ev.origin!==location.origin||!ev.data||ev.data.type!=='harusi-invite')return;
+    const d=ev.data;if(d.gw)GW=d.gw;const first=!C;C=d.content;G=d.guest||{first:'Agnes',seats:2};R=null;draft=null;CLOSED=false;
+    if(d.lang)LANG=d.lang;else pickLang();const y=scrollY;render();if(first||d.replayOpening)opening(!d.replayOpening&&!first?true:false);else scrollTo(0,y)});
+  parent.postMessage({type:'harusi-invite-ready'},location.origin);
+}else load();
+</script>
+</body>
+</html>
