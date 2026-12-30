@@ -1080,6 +1080,7 @@ function waConv(p){const L=S.inbox.filter(e=>e.phone===p).sort((a,b)=>a.at<b.at?
 
 /* ============ digital invitations ============ */
 const INV_TPL={
+ velvet:{label:'Velvet & Gold',sub:'Burgundy · blush · gold seal',opening:'vellum',theme:{bg:'#f3e7df',surface:'#fbf4ee',text:'#4a1520',muted:'#8b6a63',primary:'#6e1a2a',accent:'#b08a4f',head:'Cormorant Garamond',body:'Montserrat',script:'Great Vibes',envelope:'#5e1322',seal:'#c6a15b'}},
  royal:{label:'Usiku wa Kifalme',sub:'Royal night · navy & gold',opening:'envelope',theme:{bg:'#0b1430',surface:'#13204a',text:'#f6efe1',muted:'#b9b2a3',primary:'#c9a54b',accent:'#e8d9b0',head:'Cormorant Garamond',body:'Montserrat',script:'Great Vibes',envelope:'#efe6d2',seal:'#8e1b1b'}},
  garden:{label:'Bustani',sub:'Garden · ivory & sage',opening:'seal',theme:{bg:'#f7f3ea',surface:'#ffffff',text:'#2f3a2f',muted:'#6b7568',primary:'#6f8f72',accent:'#c98f7e',head:'Cormorant Garamond',body:'DM Sans',script:'Parisienne',envelope:'#f1e6d6',seal:'#6f8f72'}},
  kitenge:{label:'Kitenge',sub:'Warm print · terracotta & teal',opening:'envelope',theme:{bg:'#fbf1e4',surface:'#fffaf2',text:'#2b1d14',muted:'#7a6656',primary:'#b5532b',accent:'#12524f',head:'Playfair Display',body:'DM Sans',script:'Dancing Script',envelope:'#e9c79a',seal:'#12524f'}},
@@ -1087,13 +1088,13 @@ const INV_TPL={
 };
 const INV_HEAD=['Cormorant Garamond','Playfair Display','Bodoni Moda','Lora'],INV_BODY=['Montserrat','DM Sans','Inter','Poppins'],INV_SCRIPT=['Great Vibes','Parisienne','Dancing Script','Pinyon Script'];
 const INV_SECTIONS=[['hero','Cover & names'],['countdown','Countdown'],['story','Our story'],['gallery','Photo gallery'],['events','Programme & venues'],['dress','Dress code'],['video','Video'],['rsvp','RSVP'],['gifts','Gifts & contributions'],['contacts','Contacts']];
-const INV_OPEN=[['envelope','Envelope & wax seal'],['seal','Wax seal'],['curtain','Curtain'],['none','No opening']];
+const INV_OPEN=[['vellum','Velvet envelope, vellum & gold seal'],['envelope','Envelope & wax seal'],['seal','Wax seal'],['curtain','Curtain'],['none','No opening']];
 const GW_DEFAULT='https://harusi-wa.charlievoice14.workers.dev';
 const gwUrl=()=>(WACFG.get().url||GW_DEFAULT).replace(/\/+$/,'');
 const invLink=tk=>`${gwUrl()}/i/${tk}`;
 const invToken=()=>{const b=crypto.getRandomValues(new Uint8Array(16));return btoa(String.fromCharCode(...b)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
 function invDefault(){const P=S.profile||{};const nm=[P.bride,P.groom].filter(Boolean).map(firstName);const names=nm.join(' & ')||'Bibi & Bwana Harusi';
-  return {v:1,template:'royal',lang:'both',primary:'sw',theme:{...INV_TPL.royal.theme},opening:{style:'envelope',initials:nm.map(n=>n[0]).join('&')||'♥'},
+  return {v:1,template:'velvet',lang:'both',primary:'sw',theme:{...INV_TPL.velvet.theme},opening:{style:'vellum',initials:nm.map(n=>n[0]).join('&')||'♥'},
   names:{sw:names,en:names},headline:{sw:'Tunakualika kwenye harusi yetu',en:'We invite you to our wedding'},
   intro:{sw:'Kwa furaha kubwa tunakukaribisha kushiriki nasi siku hii ya baraka.',en:'With great joy we invite you to share this blessed day with us.'},
   hashtag:P.hashtag||'',date:P.date||'',time:P.ceremonyTime||'',deadline:'',cover:'',gallery:[],storyPhoto:'',music:null,video:'',
