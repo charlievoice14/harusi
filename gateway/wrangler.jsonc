@@ -16,6 +16,6 @@
     { "binding": "DB", "database_name": "harusi-wa", "database_id": "fe54a7c4-2c03-4b5a-b3a8-669e161cab96" }
   ],
   "kv_namespaces": [
-    { "binding": "MEDIA", "id": "KV_NAMESPACE_ID" }
+    { "binding": "MEDIA", "id": "5e8e932ba814466f9c2906397dce003b" }
   ]
 }
