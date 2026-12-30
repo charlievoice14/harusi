@@ -133,7 +133,7 @@ function loginView(msg){document.body.innerHTML='<div id="root"></div>';
   const go=async()=>{const g=$('#lgw').value.trim().replace(/\/+$/,'');if(!/^https?:\/\//.test(g))return $('#lerr').textContent='Gateway must start with https://';
     $('#lgo').disabled=true;$('#lerr').textContent='';
     try{if(mode==='admin'){const tk=$('#la').value.trim();if(!tk)throw new Error('Enter the APP_TOKEN');AUTH={gw:g,admin:tk};await api('/sites');ls.set('wb:auth',AUTH);sitesView()}
-      else{const id=$('#lid').value.trim().toLowerCase(),k=$('#lk').value.trim();if(!/^[a-z0-9]{12}$/.test(id))throw new Error('Site ID is 12 letters and numbers');if(!k)throw new Error('Enter the site password');AUTH={gw:g,site:id,key:k};await openSite(id);ls.set('wb:auth',AUTH)}}
+      else{const id=$('#lid').value.trim().toLowerCase(),k=$('#lk').value.trim();if(!/^[a-z0-9]{12}$/.test(id))throw new Error('Site ID is 12 letters and numbers, given when a website is created. Setting up as JRarts? Use the “JRarts admin” tab and your APP_TOKEN.');if(!k)throw new Error('Enter the site password');AUTH={gw:g,site:id,key:k};await openSite(id);ls.set('wb:auth',AUTH)}}
     catch(e){$('#lerr').textContent=e.status===401?'Wrong password or site ID · Nenosiri au ID si sahihi':e.message;$('#lgo').disabled=false;AUTH={gw:g}}};
   $('#lgo').onclick=go;$('#lm').addEventListener('keydown',e=>{if(e.key==='Enter')go()})}
 
