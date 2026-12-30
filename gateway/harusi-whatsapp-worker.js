@@ -35,6 +35,9 @@
     GET  /gb                    couple website guestbook: latest visible wishes (public)
     POST /gb                    leave a wish {name, message} (public, origin-checked, rate-limited)
     POST /gb/hide               (app) hide or show a wish {id, hidden}
+    GET  /gb/all                (app) every wish, hidden ones included, for moderation
+    GET  /site                  couple website content (public)
+    POST /site/save             (app) publish couple website content {content}
 */
 
 const KINDS = new Set(['rsvp', 'contribution', 'meeting', 'task', 'announce', 'dayinfo', 'vendor']);
@@ -141,6 +144,15 @@ export default {
       return json({ ok: false, error: 'method_not_allowed' }, 405);
     }
 
+    // ---- Couple website content (public read) ----
+    if (url.pathname === '/site' && req.method === 'GET') {
+      if (!originOk) return json({ ok: false, error: 'origin_not_allowed' }, 403);
+      if (!env.DB) return json({ ok: false, error: 'unavailable' }, 503);
+      await schema(env);
+      const row = await env.DB.prepare('SELECT content, version, updated FROM site WHERE id = ?').bind('main').first();
+      return json({ ok: true, content: row ? JSON.parse(row.content) : null, version: row ? row.version : 0, updated: row ? row.updated : 0 });
+    }
+
     // ---- Couple website guestbook (public) ----
     if (url.pathname === '/gb' && (req.method === 'GET' || req.method === 'POST')) {
       if (!originOk) return json({ ok: false, error: 'origin_not_allowed' }, 403);
@@ -181,6 +193,8 @@ export default {
       // invitation admin (no WhatsApp keys needed)
       if (url.pathname === '/inv/publish' && req.method === 'POST') { const [o, st] = await invPublish(env, await req.json()); return json(o, st); }
       if (url.pathname === '/inv/media' && req.method === 'POST') { const [o, st] = await invMedia(env, req, url); return json(o, st); }
+      if (url.pathname === '/site/save' && req.method === 'POST') { const [o, st] = await siteSave(env, await req.text()); return json(o, st); }
+      if (url.pathname === '/gb/all' && req.method === 'GET') { const r = await env.DB.prepare('SELECT id, at, name, message, hidden FROM guestbook ORDER BY id DESC LIMIT 500').all(); return json({ ok: true, wishes: r.results || [] }); }
       if (url.pathname === '/gb/hide' && req.method === 'POST') { const b = await req.json().catch(() => ({})); await env.DB.prepare('UPDATE guestbook SET hidden = ? WHERE id = ?').bind(b.hidden ? 1 : 0, Number(b.id) || 0).run(); return json({ ok: true }); }
       if (url.pathname === '/inv/stats' && req.method === 'GET') return json(await invStats(env, url.searchParams.get('event') || 'main'));
       if (url.pathname === '/inbox' && req.method === 'GET') return json(await inbox(env, +(url.searchParams.get('after') || 0)));
@@ -239,6 +253,7 @@ async function schema(env) {
     env.DB.prepare('CREATE TABLE IF NOT EXISTS invite_links (token TEXT PRIMARY KEY, event_id TEXT, guest_ref TEXT, first TEXT, label TEXT, seats INTEGER, functions TEXT, revoked INTEGER DEFAULT 0, created INTEGER, updated INTEGER)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS rsvps (token TEXT PRIMARY KEY, data TEXT, updated INTEGER, edits INTEGER DEFAULT 0)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS visits (token TEXT PRIMARY KEY, first INTEGER, last INTEGER, count INTEGER DEFAULT 0)'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS site (id TEXT PRIMARY KEY, content TEXT, version INTEGER, updated INTEGER)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS guestbook (id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER, name TEXT, message TEXT, who TEXT, hidden INTEGER DEFAULT 0)')
   ]);
   schemaReady = true;
@@ -616,4 +631,19 @@ async function gbAdd(env, req, body) {
 async function sha256Hex(t) {
   const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t));
   return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 32);
+}
+
+/* ---------- couple website content ---------- */
+async function siteSave(env, raw) {
+  if (!raw || raw.length > 600000) return [{ ok: false, error: 'too_large' }, 413];
+  let body; try { body = JSON.parse(raw); } catch { return [{ ok: false, error: 'bad_json' }, 400]; }
+  const c = body && body.content;
+  if (!c || typeof c !== 'object' || Array.isArray(c)) return [{ ok: false, error: 'content_required' }, 400];
+  const text = JSON.stringify(c);
+  if (text.length > 500000) return [{ ok: false, error: 'too_large' }, 413];
+  const cur = await env.DB.prepare('SELECT version FROM site WHERE id = ?').bind('main').first();
+  const version = ((cur && cur.version) || 0) + 1, at = now();
+  await env.DB.prepare('INSERT INTO site (id, content, version, updated) VALUES (?,?,?,?) ON CONFLICT(id) DO UPDATE SET content = excluded.content, version = excluded.version, updated = excluded.updated').bind('main', text, version, at).run();
+  await addEvent(env, { kind: 'site_audit', action: 'publish', ref: 'main', text: 'v' + version });
+  return [{ ok: true, version, updated: at }, 200];
 }
