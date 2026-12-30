@@ -782,6 +782,10 @@ SCREENS.settings=d=>{const A=access();
    <div class="btns full"><button class="btn pri sm" data-a="waSave">Save</button><button class="btn sm" data-a="waCheck">Check connection</button><button class="btn sm" data-a="waTemplates">Create message templates</button><button class="btn sm" data-a="waTest">${ic('send',15)} Send test</button>${waReady()?'<button class="btn sm bad" data-a="waClear">Disconnect</button>':''}</div>
    <div class="full small" id="wa_out"></div></div>
    <p class="small muted" style="margin-bottom:0">Every message type has its own reply buttons, and answers update Harusi by themselves (checked every 30 seconds while the app is open). These settings stay on this phone only; your Meta keys live on the gateway, never in the app. ${Store.mode==='cloud'?'<b>Automatic WhatsApp only works in the installed app, not inside claude.ai.</b>':''}</p>`})()}</div>
+  ${sec('Tovuti ya harusi · Wedding website')}<div class="card"><p class="small muted" style="margin-top:0">Link this wedding to its website from the Wedding Website Builder. Guests are sent with their seats; their RSVPs, diets and messages come back here automatically.</p>
+  ${(()=>{const c=SITECFG.get();return `<div class="form"><div class="fld"><label for="ws_id">Website ID</label><input id="ws_id" value="${esc(c.id||'')}" autocomplete="off" placeholder="12 letters and numbers"></div><div class="fld"><label for="ws_key">Website password</label><input id="ws_key" type="password" autocomplete="off" placeholder="${c.key?'saved — type to change':''}"></div></div>
+  <div class="btns" style="margin-top:10px"><button class="btn sm pri" data-a="wsSave">Save</button><button class="btn sm" data-a="wsSend" ${siteReady()?'':'disabled'}>Send guests to website</button><button class="btn sm" data-a="wsPoll" ${siteReady()?'':'disabled'}>Get RSVPs now</button><a class="btn sm" href="w/edit.html" target="_blank" rel="noopener">Open builder ↗</a></div>`})()}</div>
+
   ${sec('Integrations')}<div class="card"><p class="small muted" style="margin-top:0">Each integration sits behind an adapter in the <code>Integrations</code> module of this page. API keys must live on a small backend (for example a serverless function) as the environment variables listed, never in this page. Point each adapter’s <code>endpoint</code> at that backend to switch it on.</p>
    ${INT.map(([n,k,u])=>`<div class="att"><span class="mk" style="background:var(--warn)"></span><div><div class="b">${n} <span class="pill p-warn">Not connected</span></div><div class="small muted">${u}</div><div class="small">Keys: <code>${k}</code></div></div></div>`).join('')}</div>
   ${sec('Data & backup')}<div class="card"><p class="small" style="margin-top:0">Storage: <b>${Store.mode==='cloud'?'Shared cloud database, synced live across devices':'On this device only. Download a backup weekly and keep it in iCloud Drive.'}</b></p><div class="btns"><button class="btn sm" data-a="backup">${ic('down',15)} Download full backup (JSON)</button><button class="btn sm" data-a="restore">${ic('up',15)} Restore from backup</button>
@@ -1239,6 +1243,40 @@ function invApply(ev,at){const g=find('guests',ev.ref);if(!g||!g.inv)return;
     notify(`${g.name} ${yes.length?'will attend':'cannot attend'} (invitation): ${det}`,'invites');invLog('rsvp',g,det)}
   g.updatedAt=at}
 
+/* ============ wedding website builder link ============ */
+const SITECFG={get(){try{return JSON.parse(localStorage.getItem('harusi:site')||'{}')}catch(e){return{}}},set(v){try{localStorage.setItem('harusi:site',JSON.stringify(v))}catch(e){}}};
+const siteReady=()=>{const c=SITECFG.get();return /^[a-z0-9]{12}$/.test(c.id||'')&&!!c.key};
+const siteGw=()=>(WACFG.get().url||'https://harusi-wa.charlievoice14.workers.dev').replace(/\/+$/,'');
+async function siteApi(path,opt={}){const c=SITECFG.get();const r=await fetch(siteGw()+path,{...opt,headers:{...(opt.headers||{}),'X-Site-Key':c.key}});const j=await r.json().catch(()=>({}));if(!r.ok||j.ok===false){const e=new Error(j.error||('HTTP '+r.status));e.status=r.status;throw e}return j}
+const siteTok=()=>{const b=crypto.getRandomValues(new Uint8Array(16));return btoa(String.fromCharCode(...b)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+/* push Harusi guests into the website's guest list (guest ids are kept, so RSVPs come back to the same records) */
+async function siteSendGuests(){if(!siteReady())return toast('Add the website ID and password first');toast('Sending guests…');
+  try{const j=await siteApi('/s/'+SITECFG.get().id);const c=j.draft||{};c.private=c.private||{guests:[]};c.private.guests=c.private.guests||[];let added=0,updated=0;
+    S.guests.forEach(g=>{const wid='h-'+g.id;let w=c.private.guests.find(x=>x.id===wid);
+      if(!w){w={id:wid,token:siteTok(),oldTokens:[],functions:[],label:'',lang:''};c.private.guests.push(w);added++}else updated++;
+      Object.assign(w,{name:g.name,phone:g.phone||'',seats:Math.max(1,Math.min(50,+g.party||1))})});
+    await siteApi(`/s/${SITECFG.get().id}/draft`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({content:c,rev:j.site.rev})});
+    const links=[];c.private.guests.forEach(w=>{links.push({token:w.token,guest:w.id,first:(w.name||'').split(' ')[0],label:w.label||'',seats:w.seats||1,functions:w.functions||[],revoked:!!w.revoked});(w.oldTokens||[]).forEach(t=>links.push({token:t,guest:w.id,first:'',seats:1,functions:[],revoked:true}))});
+    await siteApi(`/s/${SITECFG.get().id}/links`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({links})});
+    toast(`${added} added, ${updated} updated on the website`)}
+  catch(e){toast(e.status===409?'The website was being edited. Try again in a moment.':e.status===401?'Website password is wrong':'Could not send: '+e.message)}}
+/* bring RSVPs, opens and wishes from the website back into Harusi */
+let siteBusy=false;
+async function sitePoll(manual){if(!siteReady()||siteBusy||(document.hidden&&!manual))return;siteBusy=true;const c=SITECFG.get();let n=0;
+  try{const j=await siteApi(`/s/${c.id}/events?after=${c.after||0}`);for(const ev of j.events||[]){c.after=Math.max(c.after||0,ev.id);
+      if(ev.kind==='invite'&&String(ev.ref).startsWith('h-')){const g=find('guests',ev.ref.slice(2));if(!g)continue;
+        if(ev.action==='rsvp'){let d={};try{d=JSON.parse(ev.text||'{}')}catch(e){}const yes=(d.responses||[]).filter(r=>r.attending);g.rsvp=yes.length?'Confirmed':'Declined';if(yes.length)g.party=Math.max(...yes.map(r=>r.count||1));
+          if(d.diet){if(['Vegetarian','Halal','Child meal','Diabetic-friendly'].includes(d.diet))g.meal=d.diet;else g.needs=((g.needs||'')+' '+d.diet).trim()}
+          const extra=[d.companions&&d.companions.length?'With: '+d.companions.join(', '):'',d.requests?'Request: '+d.requests:'',d.message?'Message: '+d.message:''].filter(Boolean).join(' · ');
+          if(extra)g.notes=((g.notes||'')+`\n[website ${new Date(ev.at).toLocaleDateString('en-GB')}] ${extra}`).trim();
+          g.updatedAt=new Date().toISOString();notify(`${g.name} ${yes.length?'will attend':'cannot attend'} (website RSVP)`,'guests');n++}
+        else if(ev.action==='visit'){g.webOpens=(g.webOpens||0)+1;g.webLastOpen=new Date(ev.at).toISOString()}}
+      else if(ev.kind==='wish'){let d={};try{d=JSON.parse(ev.text||'{}')}catch(e){}if(d.name)notify(`New wish from ${d.name} on the website`,'settings')}}
+    SITECFG.set(c);if(n||(j.events||[]).length){Store.save('guests');if(ROUTE==='guests'||ROUTE==='home')render()}if(manual)toast(n?`${n} RSVP${n===1?'':'s'} updated`:'Up to date')}
+  catch(e){if(manual)toast(e.status===401?'Website password is wrong':'Could not reach the website')}
+  siteBusy=false}
+setInterval(()=>sitePoll(false),60000);setTimeout(()=>sitePoll(false),4000);
+
 /* ============ reminder engine ============ */
 function lastOcc(r,now){const [h,mi]=(r.time||'08:00').split(':').map(Number);
   if(r.schedule==='Once'){if(!r.date)return null;const d=new Date(r.date+'T'+(r.time||'08:00'));return d<=now?d:null}
@@ -1451,6 +1489,9 @@ const A={
    catch(e){$('#cv_e').textContent='Could not reach the WhatsApp gateway.';if(b)b.disabled=false}},
  waConvAnnounce:d=>{const c=S.contacts.find(x=>x.phone&&tzPhone(x.phone)===d.p),g=!c&&S.guests.find(x=>x.phone&&tzPhone(x.phone)===d.p);
    if(!c&&!g)return toast('Add this number as a contact or guest first');close();compose({kind:'announce',ids:[c?'c:'+c.id:'g:'+g.id]})},
+ wsSave:()=>{const id=$('#ws_id').value.trim().toLowerCase(),k=$('#ws_key').value.trim(),c=SITECFG.get();if(id&&!/^[a-z0-9]{12}$/.test(id))return toast('Website ID is 12 letters and numbers');SITECFG.set({...c,id,key:k||c.key,after:c.id===id?c.after:0});render();toast('Saved');if(siteReady())sitePoll(true)},
+ wsSend:()=>siteSendGuests(),
+ wsPoll:()=>sitePoll(true),
  waSave:()=>{const url=$('#wa_url').value.trim(),token=$('#wa_tok').value.trim(),lang=$('#wa_lang').value,test=$('#wa_test').value.trim();
    if(url&&!/^https:\/\//.test(url))return toast('The gateway address must start with https://');const old=WACFG.get();WACFG.set({url,token,lang,test});
    if(old.url!==url){try{localStorage.removeItem('harusi:waLast')}catch(e){}}render();toast(url&&token?'WhatsApp gateway saved':'Saved');if(url&&token)waPoll()},

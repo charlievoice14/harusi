@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harusi · Wedding Website Builder</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#14161c">
+<link rel="icon" href="../icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Cormorant+Garamond:wght@500;600&display=swap">
+<style>
+:root{--bg:#f3f2ef;--card:#fff;--ink:#1d1f24;--muted:#6c6f76;--line:#e3e1dc;--acc:#3b5bdb;--acc2:#e8edff;--ok:#2f7d4f;--okb:#e5f3ea;--warn:#a46512;--warnb:#fbf0de;--bad:#b3261e;--badb:#fbe9e7;--side:#14161c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.5 'Inter',system-ui,sans-serif}
+button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+h1,h2,h3{margin:0}
+.btn{min-height:40px;padding:8px 14px;border-radius:9px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:13px;font-weight:500;display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--ink);white-space:nowrap}
+.btn:hover{border-color:#b9bcc4}.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}.btn.pri:hover{filter:brightness(.95)}.btn:disabled{opacity:.5;cursor:default}
+.btn.sm{min-height:34px;padding:5px 10px;font-size:12.5px}.btn.bad{color:var(--bad)}.btn.ghost{border-color:transparent;background:transparent}
+.pill{font-size:12px;padding:3px 10px;border-radius:999px;background:#eeedea;color:var(--muted);white-space:nowrap;font-weight:500}
+.pill.ok{background:var(--okb);color:var(--ok)}.pill.warn{background:var(--warnb);color:var(--warn)}.pill.bad{background:var(--badb);color:var(--bad)}.pill.acc{background:var(--acc2);color:var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px}
+.f label,.lbl{display:block;font-size:12.5px;color:var(--muted);margin-bottom:5px;font-weight:500}
+.f input,.f textarea,.f select,.inp{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:#fff;font-size:15px}
+.f textarea{resize:vertical;min-height:76px}
+.hint{font-size:12.5px;color:var(--muted);margin:4px 0 0}
+.err{color:var(--bad);font-size:13px;min-height:18px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lng{position:relative}.lng b{position:absolute;right:8px;top:9px;font-size:10px;font-weight:700;color:var(--muted);background:#f1f0ec;border-radius:4px;padding:1px 5px;pointer-events:none}.lng b.miss{background:var(--warnb);color:var(--warn)}
+.lng input,.lng textarea{padding-right:40px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;z-index:200;max-width:90vw}
+.modal{position:fixed;inset:0;z-index:150;background:rgba(15,16,20,.5);display:grid;place-items:center;padding:16px}
+.modal>.card{width:min(720px,100%);max-height:88vh;overflow:auto;padding:20px}
+.mh{display:flex;align-items:center;gap:10px;margin-bottom:14px}.mh h3{flex:1;font-size:17px}
+/* login */
+.login{max-width:440px;margin:7vh auto;padding:28px}
+.login h1{font:600 30px 'Cormorant Garamond',serif}
+.tabs{display:flex;gap:4px;background:#efeee9;border-radius:10px;padding:4px;margin:16px 0}
+.tabs button{flex:1;min-height:38px;border:0;border-radius:7px;background:transparent;cursor:pointer;font-weight:500;color:var(--muted)}.tabs button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+/* shell */
+.shell{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:100vh}
+aside{background:var(--side);color:#d9dbe1;padding:14px 10px;position:sticky;top:0;height:100vh;overflow:auto;display:flex;flex-direction:column;gap:2px}
+aside .brand{font:600 20px 'Cormorant Garamond',serif;color:#fff;padding:6px 10px 2px}
+aside .site{font-size:12px;color:#9a9ea8;padding:0 10px 12px;border-bottom:1px solid #2a2d36;margin-bottom:8px}
+aside button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;min-height:40px;padding:8px 10px;border:0;border-radius:8px;background:transparent;color:inherit;cursor:pointer;font-size:13.5px}
+aside button:hover{background:#20232b}aside button.on{background:#2b3040;color:#fff}
+aside button svg{width:17px;height:17px;flex:none;opacity:.8}
+aside .sp{flex:1}
+.top{position:sticky;top:0;z-index:20;background:rgba(243,242,239,.92);backdrop-filter:blur(8px);display:flex;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.top h2{font-size:17px;flex:1;min-width:120px}
+.work{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:16px;padding:16px;align-items:start}
+.work.full{grid-template-columns:minmax(0,1fr)}
+.panel{display:grid;gap:12px}
+.pv{position:sticky;top:70px}
+.pvbar{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap;align-items:center}
+.chip{min-height:34px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:12.5px}.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.frame{background:#d8d6d0;border-radius:14px;overflow:hidden;height:calc(100vh - 150px);display:grid;place-items:start center}
+.frame iframe{border:0;background:#fff;transform-origin:0 0}
+.box{padding:16px;display:grid;gap:12px}
+.box h3{font-size:15px}
+details.sec{border:1px solid var(--line);border-radius:12px;background:#fff}
+details.sec>summary{list-style:none;display:flex;align-items:center;gap:8px;padding:10px 12px;cursor:pointer}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary .nm{flex:1;font-weight:600;font-size:14px}
+details.sec .bd{padding:4px 14px 14px;display:grid;gap:12px;border-top:1px solid var(--line)}
+.drag{cursor:grab;color:var(--muted);width:26px;height:30px;display:grid;place-items:center;border-radius:6px;border:0;background:none}
+.drag:hover{background:#f1f0ec}
+details.sec.dragging{opacity:.4}details.sec.over{box-shadow:0 -3px 0 var(--acc)}
+.sw{position:relative;width:40px;height:22px;flex:none}.sw input{position:absolute;inset:0;opacity:0;cursor:pointer;margin:0}.sw i{position:absolute;inset:0;border-radius:999px;background:#cfd0d4;transition:background .2s;pointer-events:none}.sw i::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s}.sw input:checked+i{background:var(--ok)}.sw input:checked+i::after{transform:translateX(18px)}
+.it{border:1px solid var(--line);border-radius:10px;padding:10px;display:grid;gap:10px;background:#fbfaf8}
+.ith{display:flex;align-items:center;gap:6px}.ith b{flex:1;font-size:13px;font-weight:600}
+.ith button{width:32px;height:32px;border-radius:7px;border:1px solid var(--line);background:#fff;cursor:pointer}
+.ph{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.th{width:76px;height:58px;border-radius:8px;background:#ece9e3 center/cover;border:1px solid var(--line);flex:none}
+.tpls{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.tpl{border:2px solid transparent;border-radius:14px;overflow:hidden;cursor:pointer;background:#fff;text-align:left;padding:0;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.tpl.on{border-color:var(--acc)}.tpl .sh{height:120px;position:relative;display:grid;place-items:center;overflow:hidden}
+.tpl .sh .nm{font-size:22px;line-height:1.1;text-align:center}.tpl .sh .nm em{display:block;font-style:normal;font-size:1.1em}
+.tpl .meta{padding:10px 12px}.tpl .meta b{display:block;font-size:14px}.tpl .meta span{font-size:12px;color:var(--muted)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.kpi{padding:14px}.kpi b{display:block;font-size:26px;font-weight:700;line-height:1.1}.kpi span{font-size:12.5px;color:var(--muted)}
+.bars{display:flex;align-items:flex-end;gap:3px;height:120px;padding-top:8px}.bars i{flex:1;background:var(--acc);border-radius:3px 3px 0 0;min-height:2px;position:relative}.bars i:hover::after{content:attr(data-t);position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:11px;padding:2px 6px;border-radius:4px;white-space:nowrap;font-style:normal}
+.prog{height:8px;border-radius:99px;background:#ecebe6;overflow:hidden}.prog i{display:block;height:100%;background:var(--acc)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:12px;color:var(--muted);font-weight:600}
+.scroll{overflow-x:auto}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.mi{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;position:relative}
+.mi .tb{aspect-ratio:1;background:#ece9e3 center/cover;display:grid;place-items:center;font-size:12px;color:var(--muted)}
+.mi .ft{padding:6px 8px;font-size:11.5px;color:var(--muted);display:flex;justify-content:space-between;gap:4px}
+.mi button.pick{position:absolute;inset:0;border:0;background:transparent;cursor:pointer}
+.mi.sel{outline:3px solid var(--acc)}
+.mtabs{display:none}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.banner{padding:10px 14px;border-radius:10px;font-size:13.5px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.banner.warn{background:var(--warnb);color:var(--warn)}.banner.bad{background:var(--badb);color:var(--bad)}.banner.ok{background:var(--okb);color:var(--ok)}
+@media (max-width:1100px){.work{grid-template-columns:minmax(0,1fr)}.pv{position:static}body[data-v=edit] .pv{display:none}body[data-v=view] .panel{display:none}.mtabs{display:flex;gap:6px}.frame{height:76vh}}
+@media (max-width:760px){.shell{grid-template-columns:minmax(0,1fr)}aside{position:sticky;top:0;height:auto;z-index:30;flex-direction:row;overflow-x:auto;padding:6px}aside .brand,aside .site,aside .sp{display:none}aside button{width:auto;flex:none;font-size:12.5px;padding:6px 10px}aside button span{display:none}aside button.on span{display:inline}.grid2{grid-template-columns:1fr}.top{top:52px}}
+</style>
+</head>
+<body data-v="edit">
+<div id="root"></div>
+<script src="art.js"></script>
+<script src="engine.js"></script>
+<script>
+{
+const E=window.HarusiEngine,A=window.HarusiArt,ST=E.SECTION_TYPES;
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const okId=id=>/^[a-f0-9]{32}$/.test(id||'');
+const L=o=>o?(o.sw||o.en||''):'';const B=o=>o?(o.sw&&o.en&&o.sw!==o.en?`${o.sw} · ${o.en}`:(o.sw||o.en||'')):'';
+const ls={get(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(_){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}},del(k){try{localStorage.removeItem(k)}catch(_){}}};
+const GWDEF='https://harusi-wa.charlievoice14.workers.dev';
+let AUTH=ls.get('wb:auth')||{gw:GWDEF};/* {gw, admin:token} or {gw, site:id, key} — kept on this device only */
+let SITE=null,S=null,REV=0,MEDIA=[],USED=0,QUOTA=0,STATS=null,WISH=null,TAB='overview',OPEN=null,PLANG='sw',DEV='mobile',INLINE=false,SAVING=false,DIRTY=false,CONFLICT=false,LASTSAVE=0;
+const HIST=[],FUT=[];
+const gw=()=>(AUTH.gw||GWDEF).replace(/\/+$/,'');
+const hdr=()=>AUTH.admin?{'X-App-Token':AUTH.admin}:{'X-Site-Key':AUTH.key};
+async function api(path,opt={}){const r=await fetch(gw()+path,{...opt,headers:{...(opt.headers||{}),...hdr()}});const j=await r.json().catch(()=>({}));if(!r.ok||j.ok===false){const e=new Error(j.error||('HTTP '+r.status));e.status=r.status;e.body=j;throw e}return j}
+function toast(m){const e=document.createElement('div');e.className='toast';e.setAttribute('role','status');e.textContent=m;document.body.appendChild(e);setTimeout(()=>e.remove(),2800)}
+function modal(html,onClose){const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="card" role="dialog" aria-modal="true">${html}</div>`;document.body.appendChild(m);
+  const close=()=>{m.remove();removeEventListener('keydown',k);onClose&&onClose()};const k=e=>{if(e.key==='Escape')close()};addEventListener('keydown',k);
+  m.addEventListener('click',e=>{if(e.target===m||e.target.closest('[data-close]'))close()});setTimeout(()=>{const f=m.querySelector('input,select,textarea,button:not([data-close])');f&&f.focus()},30);return {el:m,close}}
+const ICON={overview:'<path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-4H4zM14 4v4h6V4z"/>',templates:'<path d="M4 4h16v6H4zM4 14h7v6H4zM15 14h5v6h-5z"/>',design:'<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16c1.5 0 2-1 2-2s-1-1.5-1-2.5 1-1.5 2-1.5h2a3 3 0 0 0 3-3"/>',content:'<path d="M5 5h14M5 10h14M5 15h9M5 20h6"/>',media:'<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 16l5-5 4 4 3-3 4 4"/>',guests:'<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 11a3 3 0 1 0 0-6M21 20c0-2.6-1.7-4.8-4-5.6"/>',translate:'<path d="M4 5h9M8.5 3v2M6 5c0 4 3 7 6 8M11 5c0 4-3 7-7 8M13 20l4-9 4 9M14.5 17h5"/>',publish:'<path d="M12 16V4M7 9l5-5 5 5M5 20h14"/>',analytics:'<path d="M5 20V10M10 20V4M15 20v-7M20 20v-4"/>',wishes:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>'};
+const NAV=[['overview','Muhtasari · Overview'],['templates','Violezo · Templates'],['design','Muonekano · Design'],['content','Maudhui · Content'],['media','Picha na video · Media'],['guests','Wageni · Invitations'],['translate','Tafsiri · Translations'],['publish','Chapisha · Publishing'],['analytics','Takwimu · Analytics'],['wishes','Salamu · Wishes']];
+
+/* ================= sign in ================= */
+function loginView(msg){document.body.innerHTML='<div id="root"></div>';
+  $('#root').innerHTML=`<div class="card login"><h1>Wedding Website Builder</h1><p class="hint">Mjenzi wa tovuti za harusi. Sign in with the site ID and site password you were given, or as JRarts admin.</p>
+  <div class="tabs" role="tablist"><button data-m="site" class="on" role="tab">Wanandoa · Couple</button><button data-m="admin" role="tab">JRarts admin</button></div>
+  <div id="lm"></div><div class="err" id="lerr" role="alert">${esc(msg||'')}</div><button class="btn pri" id="lgo" style="width:100%;justify-content:center">Ingia · Sign in</button>
+  <details style="margin-top:14px"><summary class="hint" style="cursor:pointer">Gateway</summary><div class="f" style="margin-top:8px"><input id="lgw" value="${esc(gw())}" aria-label="Gateway address"></div></details></div>`;
+  let mode='site';const draw=()=>{$('#lm').innerHTML=mode==='site'?`<div class="f"><label for="lid">Site ID</label><input id="lid" autocomplete="username" value="${esc(AUTH.site||'')}" placeholder="12 herufi · 12 characters"></div><div class="f" style="margin-top:10px"><label for="lk">Site password</label><input id="lk" type="password" autocomplete="current-password"></div>`:`<div class="f"><label for="la">APP_TOKEN</label><input id="la" type="password" autocomplete="current-password"></div>`;$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.m===mode))};
+  draw();$$('.tabs button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;draw()});
+  const go=async()=>{const g=$('#lgw').value.trim().replace(/\/+$/,'');if(!/^https?:\/\//.test(g))return $('#lerr').textContent='Gateway must start with https://';
+    $('#lgo').disabled=true;$('#lerr').textContent='';
+    try{if(mode==='admin'){const tk=$('#la').value.trim();if(!tk)throw new Error('Enter the APP_TOKEN');AUTH={gw:g,admin:tk};await api('/sites');ls.set('wb:auth',AUTH);sitesView()}
+      else{const id=$('#lid').value.trim().toLowerCase(),k=$('#lk').value.trim();if(!/^[a-z0-9]{12}$/.test(id))throw new Error('Site ID is 12 letters and numbers');if(!k)throw new Error('Enter the site password');AUTH={gw:g,site:id,key:k};await openSite(id);ls.set('wb:auth',AUTH)}}
+    catch(e){$('#lerr').textContent=e.status===401?'Wrong password or site ID · Nenosiri au ID si sahihi':e.message;$('#lgo').disabled=false;AUTH={gw:g}}};
+  $('#lgo').onclick=go;$('#lm').addEventListener('keydown',e=>{if(e.key==='Enter')go()})}
+
+/* ================= admin: sites ================= */
+async function sitesView(){document.body.innerHTML='<div id="root"></div>';$('#root').innerHTML='<p class="hint" style="padding:30px">Loading…</p>';
+  let sites=[];try{sites=(await api('/sites')).sites}catch(e){if(e.status===401){AUTH={gw:gw()};ls.set('wb:auth',AUTH);return loginView('Session expired')}}
+  const st=s=>s.status==='published'?'<span class="pill ok">Live</span>':s.status==='scheduled'?'<span class="pill acc">Scheduled</span>':s.status==='unpublished'?'<span class="pill warn">Unpublished</span>':'<span class="pill">Draft</span>';
+  $('#root').innerHTML=`<div style="max-width:980px;margin:0 auto;padding:22px"><div class="row" style="margin-bottom:16px"><h1 style="font:600 30px 'Cormorant Garamond',serif;flex:1">JRarts · Wedding websites</h1><button class="btn pri" id="new">＋ New website</button><button class="btn" id="out">Sign out</button></div>
+  <div class="card scroll">${sites.length?`<table><thead><tr><th>Couple</th><th>Address</th><th>Status</th><th>Updated</th><th></th></tr></thead><tbody>${sites.map(s=>`<tr><td><b>${esc(s.name)}</b><div class="hint">${esc(s.id)}</div></td><td>/${esc(s.slug)}</td><td>${st(s)}</td><td>${new Date(s.updated).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}</td>
+   <td><div class="row" style="justify-content:flex-end"><button class="btn sm pri" data-open="${s.id}">Open</button><button class="btn sm" data-dup="${s.id}" data-name="${esc(s.name)}">Duplicate design</button><button class="btn sm" data-key="${s.id}" data-name="${esc(s.name)}">New password</button><button class="btn sm bad" data-del="${s.id}" data-slug="${esc(s.slug)}">Delete</button></div></td></tr>`).join('')}</tbody></table>`:'<p class="hint" style="padding:24px">No websites yet. Create the first one for a couple.</p>'}</div></div>`;
+  $('#out').onclick=()=>{AUTH={gw:gw()};ls.set('wb:auth',AUTH);loginView()};
+  $('#new').onclick=()=>newSite();
+  $$('[data-open]').forEach(b=>b.onclick=()=>openSite(b.dataset.open));
+  $$('[data-key]').forEach(b=>b.onclick=async()=>{if(!confirm(`Create a new site password for ${b.dataset.name}? The old one stops working.`))return;try{const j=await api(`/sites/${b.dataset.key}/key`,{method:'POST'});showKey(b.dataset.key,j.key,b.dataset.name)}catch(e){toast('Failed: '+e.message)}});
+  $$('[data-del]').forEach(b=>b.onclick=()=>{const m=modal(`<div class="mh"><h3>Delete website</h3><button class="btn ghost" data-close aria-label="Close">✕</button></div><p>This permanently deletes the website, its guests' links and RSVPs, wishes, statistics and every uploaded file. It cannot be undone.</p><div class="f"><label for="dc">Type <b>${esc(b.dataset.slug)}</b> to confirm</label><input id="dc" autocomplete="off"></div><div class="err" id="de"></div><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" data-close>Cancel</button><button class="btn pri" style="background:var(--bad);border-color:var(--bad)" id="dgo">Delete forever</button></div>`);
+    m.el.querySelector('#dgo').onclick=async()=>{try{await api('/sites/'+b.dataset.del,{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({confirm:m.el.querySelector('#dc').value.trim()})});m.close();toast('Deleted');sitesView()}catch(e){m.el.querySelector('#de').textContent=e.message==='confirm_slug'?'The address does not match.':e.message}}});
+  $$('[data-dup]').forEach(b=>b.onclick=async()=>{try{const j=await api('/s/'+b.dataset.dup);const c=JSON.parse(JSON.stringify(j.draft));c.private={guests:[],share:c.private&&c.private.share};newSite(c,`Copy of ${b.dataset.name}`)}catch(e){toast('Failed: '+e.message)}})}
+function newSite(content,name){const m=modal(`<div class="mh"><h3>New wedding website</h3><button class="btn ghost" data-close aria-label="Close">✕</button></div>
+  <div class="grid2"><div class="f"><label for="n1">First name</label><input id="n1" value="${content?esc(content.n1||''):''}"></div><div class="f"><label for="n2">Second name</label><input id="n2" value="${content?esc(content.n2||''):''}"></div></div>
+  <div class="grid2" style="margin-top:10px"><div class="f"><label for="nd">Wedding date</label><input id="nd" type="date"></div><div class="f"><label for="nc">City</label><input id="nc" placeholder="Dar es Salaam"></div></div>
+  <div class="f" style="margin-top:10px"><label for="nn">Website name (for your list)</label><input id="nn" value="${esc(name||'')}"></div>
+  <div class="f" style="margin-top:10px"><label for="ns">Address</label><input id="ns" placeholder="neema-baraka" autocomplete="off"><p class="hint">charlievoice14.github.io/harusi/w/?s=<b id="nsv">…</b></p></div>
+  <div class="err" id="ne"></div><div class="row" style="justify-content:flex-end"><button class="btn" data-close>Cancel</button><button class="btn pri" id="ngo">Create</button></div>`);
+  const q=s=>m.el.querySelector(s);const slugify=v=>v.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40);
+  const auto=()=>{if(!q('#ns').dataset.touched){q('#ns').value=slugify([q('#n1').value,q('#n2').value].filter(Boolean).join(' '));}if(!q('#nn').dataset.touched)q('#nn').value=[q('#n1').value,q('#n2').value].filter(Boolean).join(' & ');q('#nsv').textContent=q('#ns').value||'…'};
+  ['#n1','#n2'].forEach(s=>q(s).addEventListener('input',auto));q('#ns').addEventListener('input',()=>{q('#ns').dataset.touched=1;q('#ns').value=slugify(q('#ns').value);q('#nsv').textContent=q('#ns').value});q('#nn').addEventListener('input',()=>q('#nn').dataset.touched=1);
+  q('#ngo').onclick=async()=>{const n1=q('#n1').value.trim(),n2=q('#n2').value.trim();if(!n1||!n2)return q('#ne').textContent='Enter both names.';
+    const c=content?Object.assign(JSON.parse(JSON.stringify(content)),{n1,n2}):E.starter({n1,n2,date:q('#nd').value,city:q('#nc').value.trim()});
+    if(content&&q('#nd').value){c.date=q('#nd').value}
+    try{const j=await api('/sites',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:q('#nn').value.trim()||`${n1} & ${n2}`,slug:q('#ns').value,content:c})});m.close();showKey(j.site.id,j.key,j.site.name,true)}
+    catch(e){q('#ne').textContent=e.message==='slug_taken'?'That address is taken.':e.message==='bad_slug'?'Use 3–40 lowercase letters, numbers and dashes.':e.message}}}
+function showKey(id,key,name,fresh){const m=modal(`<div class="mh"><h3>${fresh?'Website created':'New site password'}</h3><button class="btn ghost" data-close aria-label="Close">✕</button></div>
+  <p>Give these to <b>${esc(name)}</b> so they can sign in and edit their own website. The password is shown <b>only once</b>.</p>
+  <div class="f"><label>Site ID</label><input readonly value="${esc(id)}"></div><div class="f" style="margin-top:10px"><label>Site password</label><input readonly value="${esc(key)}" id="kv"></div>
+  <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" id="kc">Copy both</button><button class="btn pri" data-close>Done</button></div>`,()=>sitesView());
+  m.el.querySelector('#kc').onclick=async()=>{try{await navigator.clipboard.writeText(`Site ID: ${id}\nSite password: ${key}\nEditor: ${location.href.split('?')[0]}`);toast('Copied')}catch(_){m.el.querySelector('#kv').select()}}}
+
+/* ================= open a site ================= */
+async function openSite(id){const j=await api('/s/'+id);SITE=j.site;S=j.draft&&Object.keys(j.draft).length?j.draft:E.starter();REV=j.site.rev;HIST.length=0;FUT.length=0;DIRTY=false;CONFLICT=false;
+  S.private=S.private||{guests:[]};S.private.guests=S.private.guests||[];
+  const bk=ls.get('wb:draft:'+id);
+  shell();
+  if(bk&&bk.rev===REV&&JSON.stringify(bk.content)!==JSON.stringify(S))banner(`<span>Unsaved changes from ${new Date(bk.at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} were found on this device.</span><button class="btn sm" id="rb">Restore</button><button class="btn sm ghost" id="rd">Discard</button>`,'warn',b=>{b.querySelector('#rb').onclick=()=>{S=bk.content;changed('restore');b.remove()};b.querySelector('#rd').onclick=()=>{ls.del('wb:draft:'+id);b.remove()}});
+  loadMedia();loadStats()}
+async function loadMedia(){try{const j=await api(`/s/${SITE.id}/media`);MEDIA=j.media;USED=j.used;QUOTA=j.quota;if(TAB==='media')draw()}catch(_){}}
+async function loadStats(){try{STATS=await api(`/s/${SITE.id}/stats`);if(['overview','guests','analytics'].includes(TAB))draw()}catch(_){}}
+
+/* ================= shell ================= */
+function shell(){document.body.innerHTML=`<div class="shell"><aside><div class="brand">Harusi Builder</div><div class="site">${esc(SITE.name)}<br>/${esc(SITE.slug)}</div>${NAV.map(([k,l])=>`<button data-tab="${k}" class="${TAB===k?'on':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg><span>${esc(l)}</span></button>`).join('')}<div class="sp"></div>${AUTH.admin?'<button data-back><span>← All websites</span></button>':''}<button data-out><span>Toka · Sign out</span></button></aside>
+  <div><div class="top"><h2 id="tt"></h2><span class="pill" id="sv"></span><button class="btn sm" id="undo" title="Undo (Ctrl+Z)" aria-label="Undo">↶</button><button class="btn sm" id="redo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo">↷</button><a class="btn sm" id="viewsite" target="_blank" rel="noopener">Open site ↗</a><button class="btn pri" id="pubnow">Chapisha · Publish</button></div>
+  <div id="banners" style="padding:0 16px"></div><div class="mtabs" style="padding:10px 16px 0"><button class="chip" data-view="edit">Hariri · Edit</button><button class="chip" data-view="view">Onyesha · Preview</button></div>
+  <div class="work" id="work"><div class="panel" id="panel"></div><div class="pv" id="pv"><div class="pvbar"><button class="chip" data-dev="desktop">Desktop</button><button class="chip" data-dev="tablet">Tablet</button><button class="chip" data-dev="mobile">Mobile</button><span style="flex:1"></span><button class="chip" data-pl="sw">SW</button><button class="chip" data-pl="en">EN</button><button class="chip" id="replay">▶ Opening</button><button class="chip" id="inline" title="Click text in the preview to edit it">✎ Edit in preview</button></div><div class="frame" id="frame"><iframe id="pf" title="Website preview" src="./?preview=1&gw=${encodeURIComponent(gw())}"></iframe></div></div></div></div></div>`;
+  $$('[data-tab]').forEach(b=>b.onclick=()=>{TAB=b.dataset.tab;$$('[data-tab]').forEach(x=>x.classList.toggle('on',x===b));draw()});
+  const bk=document.querySelector('[data-back]');if(bk)bk.onclick=()=>{if(DIRTY&&!confirm('Changes are still saving. Leave anyway?'))return;sitesView()};
+  document.querySelector('[data-out]').onclick=()=>{if(DIRTY&&!confirm('Changes are still saving. Sign out anyway?'))return;AUTH={gw:gw()};ls.set('wb:auth',AUTH);loginView()};
+  $('#undo').onclick=undo;$('#redo').onclick=redo;$('#pubnow').onclick=()=>publish();
+  $('#replay').onclick=()=>push(null,true);$('#inline').onclick=()=>{INLINE=!INLINE;$('#inline').classList.toggle('on',INLINE);post({type:'site-inline',on:INLINE});toast(INLINE?'Click any heading or text in the preview to edit it':'Editing in preview off')};
+  $$('[data-dev]').forEach(b=>b.onclick=()=>{DEV=b.dataset.dev;chips();fit()});$$('[data-pl]').forEach(b=>b.onclick=()=>{PLANG=b.dataset.pl;chips();push()});
+  $$('[data-view]').forEach(b=>b.onclick=()=>{document.body.dataset.v=b.dataset.view;chips();setTimeout(fit,30)});
+  chips();draw();status();fit()}
+function chips(){$$('[data-dev]').forEach(b=>b.classList.toggle('on',b.dataset.dev===DEV));$$('[data-pl]').forEach(b=>b.classList.toggle('on',b.dataset.pl===PLANG));$$('[data-view]').forEach(b=>b.classList.toggle('on',b.dataset.view===document.body.dataset.v))}
+function fit(){const fr=$('#frame'),f=$('#pf');if(!fr||!f)return;const W=DEV==='desktop'?1366:DEV==='tablet'?820:390;const sc=Math.min(1,fr.clientWidth/W);f.style.width=W+'px';f.style.height=(fr.clientHeight/sc)+'px';f.style.transform=`scale(${sc})`}
+addEventListener('resize',fit);
+function banner(html,kind,wire){const b=document.createElement('div');b.className='banner '+(kind||'');b.style.marginTop='10px';b.innerHTML=html;$('#banners').appendChild(b);wire&&wire(b);return b}
+function status(){const s=$('#sv');if(!s)return;const st=SITE.status;
+  s.className='pill '+(CONFLICT?'bad':SAVING?'acc':DIRTY?'warn':'ok');s.textContent=CONFLICT?'Not saved: changed elsewhere':SAVING?'Inahifadhi… · Saving…':DIRTY?'Haijahifadhiwa · Unsaved':'Imehifadhiwa · Saved';
+  $('#viewsite').href=`./?s=${encodeURIComponent(SITE.slug)}`;$('#viewsite').style.display=st==='published'?'':'none';
+  $('#undo').disabled=!HIST.length;$('#redo').disabled=!FUT.length;
+  $('#pubnow').textContent=st==='published'?'Chapisha mabadiliko · Publish changes':'Chapisha · Publish'}
+
+/* ================= state, history, autosave ================= */
+const get=(p,o=S)=>p===''?o:p.split('.').reduce((a,k)=>a==null?a:a[k],o);
+function setv(p,v){const ks=p.split('.');let o=S;for(let i=0;i<ks.length-1;i++){if(o[ks[i]]==null)o[ks[i]]=/^\d+$/.test(ks[i+1])?[]:{};o=o[ks[i]]}o[ks[ks.length-1]]=v}
+let snapT,lastSnap=null;
+function snapshot(){const s=JSON.stringify(S);if(s===lastSnap)return;if(lastSnap){HIST.push(lastSnap);if(HIST.length>80)HIST.shift();FUT.length=0}lastSnap=s}
+function changed(kind){DIRTY=true;delete S.sample;clearTimeout(snapT);snapT=setTimeout(snapshot,kind==='type'?700:0);ls.set('wb:draft:'+SITE.id,{content:S,rev:REV,at:Date.now()});status();pushSoon();saveSoon()}
+function undo(){snapshot();if(!HIST.length)return;FUT.push(lastSnap);lastSnap=HIST.pop();S=JSON.parse(lastSnap);DIRTY=true;draw();status();push();saveSoon()}
+function redo(){if(!FUT.length)return;HIST.push(lastSnap);lastSnap=FUT.pop();S=JSON.parse(lastSnap);DIRTY=true;draw();status();push();saveSoon()}
+addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||e.key.toLowerCase()!=='z'||!S)return;const tg=e.target;if(tg&&(tg.tagName==='INPUT'||tg.tagName==='TEXTAREA'))return;e.preventDefault();e.shiftKey?redo():undo()});
+let saveT;function saveSoon(){clearTimeout(saveT);saveT=setTimeout(save,1500)}
+async function save(force){if(!DIRTY||SAVING||(CONFLICT&&!force))return;SAVING=true;status();const body=JSON.stringify({content:Object.assign({},S,{_og:undefined}),rev:REV,force:!!force});
+  try{const j=await api(`/s/${SITE.id}/draft`,{method:'PUT',headers:{'Content-Type':'application/json'},body});REV=j.rev;DIRTY=false;CONFLICT=false;LASTSAVE=Date.now();ls.set('wb:draft:'+SITE.id,{content:S,rev:REV,at:Date.now()});$$('.banner.bad').forEach(b=>b.remove())}
+  catch(e){if(e.status===409){CONFLICT=true;if(!$('.banner.bad'))banner('<span>This website was changed on another device or by someone else. Your changes are kept on this device.</span><button class="btn sm" id="cl">Load theirs</button><button class="btn sm" id="co">Keep mine (overwrite)</button>','bad',b=>{b.querySelector('#cl').onclick=async()=>{const j=await api('/s/'+SITE.id);S=j.draft;REV=j.site.rev;DIRTY=false;CONFLICT=false;b.remove();draw();push();status()};b.querySelector('#co').onclick=()=>{b.remove();save(true)}})}
+    else if(e.status===401){toast('Signed out: the site password changed');}else toast('Not saved yet (offline?) — retrying');if(e.status!==409&&e.status!==401)setTimeout(saveSoon,5000)}
+  SAVING=false;status();if(DIRTY&&!CONFLICT)saveSoon()}
+addEventListener('beforeunload',e=>{if(DIRTY){e.preventDefault();e.returnValue=''}});
+
+/* ================= preview ================= */
+let pT;const pushSoon=()=>{clearTimeout(pT);pT=setTimeout(()=>push(),200)};
+function post(m){const f=$('#pf');try{f&&f.contentWindow.postMessage(m,location.origin)}catch(_){}}
+function push(section,replay){if(!S)return;const g=(S.private.guests||[])[0];post({type:'site-preview',content:S,site:SITE.id,lang:PLANG,section:section||undefined,replay:!!replay,guest:{first:g?g.name.split(' ')[0]:'Agnes',label:'',seats:g?g.seats:2,functions:(g&&g.functions&&g.functions.length?g.functions:(S.events||[]).map(e=>e.id))}})}
+addEventListener('message',e=>{if(e.origin!==location.origin||!e.data)return;if(e.data.type==='site-ready'){push();if(INLINE)post({type:'site-inline',on:true})}
+  if(e.data.type==='site-edit'&&typeof e.data.path==='string'&&/^[\w.]+$/.test(e.data.path)){const cur=get(e.data.path);if(e.data.lang){const o=cur&&typeof cur==='object'?{...cur}:{sw:cur||'',en:''};o[e.data.lang]=e.data.value;setv(e.data.path,o)}else setv(e.data.path,e.data.value);changed();draw()}});
+
+/* ================= field renderer ================= */
+function field(f,base){const p=base?base+'.'+f.k:f.k,v=get(p),id='f_'+p.replace(/\./g,'_'),lab=f.l?esc(B(f.l)):'',hint=f.h?`<p class="hint">${esc(B(f.h))}</p>`:'';
+  if(f.t==='text'||f.t==='date'||f.t==='time'||f.t==='datetime-local')return `<div class="f"><label for="${id}">${lab}</label><input id="${id}" type="${f.t}" data-p="${p}" value="${esc(v||'')}">${hint}</div>`;
+  if(f.t==='select')return `<div class="f"><label for="${id}">${lab}</label><select id="${id}" data-p="${p}">${f.o.map(([a,b])=>`<option value="${esc(a)}" ${String(v)===String(a)?'selected':''}>${esc(b)}</option>`).join('')}</select>${hint}</div>`;
+  if(f.t==='toggle')return `<label class="row" style="justify-content:space-between"><span>${lab}</span><span class="sw"><input type="checkbox" data-p="${p}" data-bool ${v?'checked':''}><i></i></span></label>`;
+  if(f.t==='i18n'||f.t==='i18nArea'){const o=v&&typeof v==='object'?v:{sw:v||'',en:''};const el=l=>f.t==='i18n'?`<input id="${id}_${l}" data-p="${p}" data-l="${l}" value="${esc(o[l]||'')}">`:`<textarea id="${id}_${l}" data-p="${p}" data-l="${l}" rows="3">${esc(o[l]||'')}</textarea>`;
+    return `<div class="f"><label for="${id}_sw">${lab}</label><div class="${f.t==='i18n'?'grid2':''}" style="display:grid;gap:8px"><div class="lng">${el('sw')}<b class="${o.sw?'':'miss'}">SW</b></div><div class="lng">${el('en')}<b class="${o.en?'':'miss'}">EN</b></div></div>${hint}</div>`}
+  if(f.t==='media'){const m=MEDIA.find(q=>q.id===v),kind=f.kind||'image';return `<div class="f"><span class="lbl">${lab}</span><div class="ph">${okId(v)?(kind==='image'||(m&&m.kind==='image')?`<div class="th" style="background-image:url('${gw()}/m2/${SITE.id}/${v}')"></div>`:`<span class="pill">${esc(m?m.name||m.kind:'file')}</span>`):''}<button class="btn sm" data-act="pick" data-p="${p}" data-kind="${kind}">${okId(v)?'Badilisha · Change':'＋ Chagua · Choose'}</button>${okId(v)?`<button class="btn sm bad" data-act="clear" data-p="${p}">Ondoa · Remove</button>`:''}</div>${hint}</div>`}
+  if(f.t==='colors'){return `<div class="f"><span class="lbl">${lab}</span><div class="ph">${(v||[]).map((c,i)=>`<input type="color" aria-label="Colour ${i+1}" data-p="${p}.${i}" value="${esc(c)}" style="width:48px;height:38px;padding:2px;border:1px solid var(--line);border-radius:8px"><button class="btn sm" data-act="del" data-p="${p}" data-i="${i}" data-noconfirm aria-label="Remove colour">✕</button>`).join('')}<button class="btn sm" data-act="addc" data-p="${p}">＋</button></div></div>`}
+  if(f.t==='list'){const arr=v||[];return `<div class="f"><div class="row" style="justify-content:space-between;margin-bottom:6px"><span class="lbl" style="margin:0">${lab} (${arr.length})</span><span class="row">${f.bulk?`<button class="btn sm" data-act="bulk" data-p="${p}">＋ Picha nyingi · Many photos</button>`:''}<button class="btn sm" data-act="add" data-p="${p}">＋ Ongeza · Add</button></span></div>
+    <div style="display:grid;gap:8px">${arr.map((o,i)=>`<div class="it"><div class="ith"><b>${esc(itemTitle(o)||B(f.l)+' '+(i+1))}</b><button data-act="up" data-p="${p}" data-i="${i}" aria-label="Move up" ${i?'':'disabled'}>↑</button><button data-act="down" data-p="${p}" data-i="${i}" aria-label="Move down" ${i<arr.length-1?'':'disabled'}>↓</button><button data-act="del" data-p="${p}" data-i="${i}" aria-label="Remove">✕</button></div>${f.fields.map(sf=>field(sf,p+'.'+i)).join('')}</div>`).join('')}</div></div>`}
+  return ''}
+const itemTitle=o=>{if(!o||typeof o!=='object')return '';const c=[o.name&&(typeof o.name==='string'?o.name:L(o.name)),o.yr,o.t&&L(o.t),o.l,o.date,o.c&&L(o.c),o.venue].filter(Boolean);return c.slice(0,2).join(' · ')};
+const LISTDEFS={};(function collect(fs){fs.forEach(f=>{if(f.t==='list'){LISTDEFS[f.k]=LISTDEFS[f.k]||f;collect(f.fields)}})})([].concat(...Object.values(ST).map(t=>t.fields)));
+const EVF=[{k:'events',l:{sw:'Tukio',en:'Event'},t:'list',add:()=>({id:'e'+Math.random().toString(36).slice(2,8),icon:'flower',name:{sw:'',en:''},date:S.date||'',time:'',end:'',venue:'',addr:'',map:'',photo:'',note:{sw:'',en:''}}),fields:[{k:'icon',l:{sw:'Alama',en:'Icon'},t:'select',o:[['rings','Rings · Pete'],['cake','Cake · Keki'],['glass','Glasses · Glasi'],['gift','Gift · Zawadi'],['dress','Dress · Gauni'],['flower','Flower · Ua']]},{k:'name',l:{sw:'Jina',en:'Name'},t:'i18n'},{k:'date',l:{sw:'Tarehe',en:'Date'},t:'date'},{k:'time',l:{sw:'Inaanza',en:'Starts'},t:'time'},{k:'end',l:{sw:'Inaisha',en:'Ends'},t:'time'},{k:'venue',l:{sw:'Ukumbi',en:'Venue'},t:'text'},{k:'addr',l:{sw:'Anwani',en:'Address'},t:'text'},{k:'map',l:{sw:'Kiungo cha Google Maps (hiari)',en:'Google Maps link (optional)'},t:'text'},{k:'photo',l:{sw:'Picha ya ukumbi',en:'Venue photo'},t:'media'},{k:'note',l:{sw:'Maelezo',en:'Note'},t:'i18n'}]}];
+LISTDEFS.events=EVF[0];LISTDEFS.contacts={k:'contacts',add:{n:'',p:''},fields:[{k:'n',l:{sw:'Jina',en:'Name'},t:'text'},{k:'p',l:{sw:'Simu',en:'Phone'},t:'text'}]};LISTDEFS.diets={k:'diets'};
+
+/* ================= tabs ================= */
+const TITLES=Object.fromEntries(NAV);
+function draw(){if(!S)return;$('#tt').textContent=TITLES[TAB];const full=['analytics','guests','media','translate'].includes(TAB);$('#work').classList.toggle('full',full);$('#pv').style.display=full?'none':'';
+  const P=$('#panel');const y=scrollY;P.innerHTML=(VIEWS[TAB]||VIEWS.overview)();(WIRE[TAB]||(()=>{}))(P);scrollTo(0,y);setTimeout(fit,10)}
+const VIEWS={},WIRE={};
+const pubUrl=()=>`${location.origin}${location.pathname.replace(/edit\.html$/,'')}?s=${encodeURIComponent(SITE.slug)}`;
+const shareUrl=tk=>`${gw()}/p/${SITE.slug}${tk?'/'+tk:''}`;
+
+VIEWS.overview=()=>{const g=S.private.guests||[],tr=E.i18nFields(S),done=tr.filter(f=>f.sw&&f.en).length,pct=tr.length?Math.round(done/tr.length*100):100,ls_=(STATS&&STATS.links)||[];
+  const replied=ls_.filter(l=>l.rsvp).length,yes=ls_.filter(l=>l.rsvp&&l.rsvp.responses.some(r=>r.attending)).length,views=((STATS&&STATS.views)||[]).reduce((a,v)=>a+v.n,0);
+  const st=SITE.status==='published'?'<span class="pill ok">Live · Iko hewani</span>':SITE.status==='scheduled'?`<span class="pill acc">Scheduled ${new Date(SITE.publish_at).toLocaleString('en-GB')}</span>`:SITE.status==='unpublished'?'<span class="pill warn">Unpublished</span>':'<span class="pill">Draft · Rasimu</span>';
+  const steps=[['templates','Choose a template',!!S.template],['content','Names, date and programme',!!(S.n1&&S.n2&&S.date)],['media','Upload photos',MEDIA.length>0],['guests','Add guests and send links',g.length>0],['translate','Swahili & English texts',pct>=90],['publish','Publish',SITE.status==='published']];
+  return `<div class="card box"><div class="row"><h3 style="flex:1">${esc(S.n1)} &amp; ${esc(S.n2)}</h3>${st}</div><p class="hint" style="margin:0">${esc(pubUrl())}</p>
+   <div class="row"><button class="btn pri" data-go="publish">Publishing settings</button>${SITE.status==='published'?`<a class="btn" href="${esc(pubUrl())}" target="_blank" rel="noopener">Open website ↗</a><button class="btn" data-copy="${esc(shareUrl())}">Copy share link</button>`:''}</div></div>
+   <div class="kpis"><div class="card kpi"><b>${views}</b><span>Visits</span></div><div class="card kpi"><b>${g.length}</b><span>Guests with links</span></div><div class="card kpi"><b>${replied}</b><span>Replied (${yes} coming)</span></div><div class="card kpi"><b>${pct}%</b><span>Translated</span></div><div class="card kpi"><b>${(USED/1048576).toFixed(1)} MB</b><span>Media used</span></div></div>
+   <div class="card box"><h3>Next steps · Hatua zinazofuata</h3>${steps.map(([tab,l,d])=>`<button class="btn" data-go="${tab}" style="justify-content:flex-start;border-color:${d?'var(--okb)':'var(--line)'}">${d?'✓':'○'} ${esc(l)}</button>`).join('')}</div>`};
+WIRE.overview=P=>{P.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{TAB=b.dataset.go;$$('[data-tab]').forEach(x=>x.classList.toggle('on',x.dataset.tab===TAB));draw()})};
+
+VIEWS.templates=()=>`<div class="card box"><h3>Violezo · Templates</h3><p class="hint" style="margin:0">All templates share the same content. Switching keeps your text, photos and guests; only the look changes. Your colour and font tweaks are reset to the template's.</p>
+  <div class="tpls">${Object.entries(E.TEMPLATES).map(([k,t])=>`<button class="tpl ${S.template===k?'on':''}" data-tpl="${k}" type="button"><div class="sh" style="background:${t.colors.bg};color:${t.colors.ink}"><div style="position:absolute;left:0;top:0;bottom:0;width:38%;background:${t.envelope}"></div><div style="position:absolute;left:22%;top:50%;width:46px;height:46px;margin-top:-23px">${A.sealSVG((S.opening&&S.opening.initials)||'N&B',t.seal)}</div><div class="nm" style="position:relative;margin-left:30%;font-family:'${t.fonts.head}',serif">${esc(S.n1)}<em style="font-family:'${t.fonts.script}',cursive;color:${t.colors.acc}">&amp;</em>${esc(S.n2)}</div></div><div class="meta"><b>${esc(t.name)}</b><span>${esc(B(t.desc))}</span></div></button>`).join('')}</div></div>`;
+WIRE.templates=P=>{const f=document.createElement('link');f.rel='stylesheet';f.href='https://fonts.googleapis.com/css2?'+[...new Set(Object.values(E.TEMPLATES).flatMap(t=>[t.fonts.head,t.fonts.script]))].map(n=>'family='+n.replace(/ /g,'+')).join('&')+'&display=swap';document.head.appendChild(f);
+  P.querySelectorAll('[data-tpl]').forEach(b=>b.onclick=()=>{S.template=b.dataset.tpl;S.design={};changed();draw();push(null,true)})};
+
+const DF=[['bg','Background'],['surface','Cards / alternate'],['ink','Text'],['muted','Soft text'],['acc','Accent'],['dark','Dark sections'],['ond','Text on dark'],['line','Lines']];
+VIEWS.design=()=>{const d=E.design(S),o=S.design||{};const sel=(k,l,opts,v)=>`<div class="f"><label for="d_${k}">${l}</label><select id="d_${k}" data-dz="${k}">${opts.map(([a,b])=>`<option value="${a}" ${v===a?'selected':''}>${b}</option>`).join('')}</select></div>`;
+  return `<div class="card box"><div class="row"><h3 style="flex:1">${esc(E.TEMPLATES[S.template].name)}</h3><button class="btn sm" id="dreset">Reset to template</button></div>
+   <h3 style="font-size:13px;color:var(--muted)">Rangi · Colours</h3><div class="grid2">${DF.map(([k,l])=>`<label class="row" style="justify-content:space-between;border:1px solid var(--line);border-radius:9px;padding:6px 10px"><span>${l}${o.colors&&o.colors[k]?' <span class="pill acc">custom</span>':''}</span><input type="color" data-dc="${k}" value="${esc(d.colors[k])}" style="width:44px;height:32px;border:0;background:none"></label>`).join('')}
+   <label class="row" style="justify-content:space-between;border:1px solid var(--line);border-radius:9px;padding:6px 10px"><span>Envelope</span><input type="color" data-dz="envelope" value="${esc(d.envelope)}" style="width:44px;height:32px;border:0;background:none"></label><label class="row" style="justify-content:space-between;border:1px solid var(--line);border-radius:9px;padding:6px 10px"><span>Wax seal</span><input type="color" data-dz="seal" value="${esc(d.seal)}" style="width:44px;height:32px;border:0;background:none"></label></div>
+   <h3 style="font-size:13px;color:var(--muted)">Herufi · Typography</h3><div class="grid2">${['head','body','script'].map(k=>`<div class="f"><label for="df_${k}">${{head:'Headings',body:'Body text',script:'Script accent'}[k]}</label><select id="df_${k}" data-df="${k}">${E.FONTS[k].map(n=>`<option ${d.fonts[k]===n?'selected':''}>${n}</option>`).join('')}</select></div>`).join('')}</div>
+   <h3 style="font-size:13px;color:var(--muted)">Mtindo · Style</h3><div class="grid2">${sel('buttons','Buttons',[['square','Square'],['soft','Rounded'],['pill','Pill']],d.buttons)}${sel('deco','Decorations',[['none','None'],['florals','Florals'],['leaves','Leaves'],['filigree','Gold filigree'],['pattern','Kitenge pattern']],d.deco)}${sel('texture','Background texture',[['none','None'],['paper','Paper']],d.texture)}${sel('anim','Animations',[['full','Full'],['subtle','Subtle'],['none','None (static)']],d.anim)}${sel('opening','Opening',[['envelope','Envelope & wax seal'],['curtain','Curtain & monogram'],['none','No opening']],d.opening)}</div>
+   <p class="hint" style="margin:0">Guests whose phone asks for reduced motion always get the static version.</p></div>`};
+WIRE.design=P=>{const dz=(k,v)=>{S.design=S.design||{};S.design[k]=v;changed();if(k==='opening'||k==='envelope'||k==='seal')push(null,true)};
+  P.querySelectorAll('[data-dc]').forEach(i=>i.oninput=()=>{S.design=S.design||{};S.design.colors=Object.assign({},S.design.colors,{[i.dataset.dc]:i.value});changed('type')});
+  P.querySelectorAll('[data-df]').forEach(i=>i.onchange=()=>{S.design=S.design||{};S.design.fonts=Object.assign({},S.design.fonts,{[i.dataset.df]:i.value});changed()});
+  P.querySelectorAll('[data-dz]').forEach(i=>i[i.type==='color'?'oninput':'onchange']=()=>dz(i.dataset.dz,i.value));
+  $('#dreset').onclick=()=>{S.design={};changed();draw()}};
+
+/* content: global settings + reorderable sections */
+const GLOBAL=[
+ {id:'g-basic',t:'Wanandoa na tarehe · Couple & date',f:[{k:'n1',l:{sw:'Jina la kwanza',en:'First name'},t:'text'},{k:'n2',l:{sw:'Jina la pili',en:'Second name'},t:'text'},{k:'date',l:{sw:'Tarehe ya harusi',en:'Wedding date'},t:'date'},{k:'time',l:{sw:'Saa ya kuanza',en:'Start time'},t:'time'},{k:'city',l:{sw:'Mji',en:'City'},t:'i18n'},{k:'hashtag',l:{sw:'Hashtag',en:'Hashtag'},t:'text'},{k:'lang.default',l:{sw:'Lugha ya kwanza',en:'Default language'},t:'select',o:[['sw','Kiswahili'],['en','English']]},{k:'lang.both',l:{sw:'Wageni wanaweza kubadili lugha',en:'Guests can switch language'},t:'toggle'}]},
+ {id:'g-open',t:'Mwaliko wa kufungua · Opening invitation',sec:'replay',f:[{k:'opening.initials',l:{sw:'Herufi kwenye lakiri',en:'Seal initials'},t:'text'},{k:'opening.title',l:{sw:'Maandishi juu ya kadi',en:'Card heading'},t:'i18n'},{k:'opening.enter',l:{sw:'Kitufe cha kuingia',en:'Enter button'},t:'i18n'},{k:'music.id',l:{sw:'Muziki wa nyuma (unaanza mgeni akigusa)',en:'Background music (starts when the guest taps)'},t:'media',kind:'audio'}]},
+ {id:'g-prog',t:'Ratiba ya harusi · Wedding programme',f:EVF},
+ {id:'g-rsvp',t:'Mipangilio ya RSVP · RSVP settings',f:[{k:'rsvp.deadline',l:{sw:'Tarehe ya mwisho kujibu',en:'Reply deadline'},t:'date'}],diets:true},
+ {id:'g-contact',t:'Mawasiliano · Contacts',f:[{k:'contacts',l:{sw:'Mtu',en:'Person'},t:'list',add:{n:'',p:''},fields:LISTDEFS.contacts.fields}]}];
+VIEWS.content=()=>`<div class="card box" style="gap:8px"><h3>Mipangilio ya jumla · General</h3>${GLOBAL.map(g=>`<details class="sec" data-g="${g.id}" ${OPEN===g.id?'open':''}><summary><span class="nm">${esc(g.t)}</span></summary><div class="bd">${g.f.map(f=>field(f,'')).join('')}${g.diets?`<div class="f"><label for="diets">Diet options (one per line)</label><textarea id="diets" data-diets rows="4">${esc((S.rsvp&&S.rsvp.diets||[]).join('\n'))}</textarea></div>`:''}</div></details>`).join('')}</div>
+  <div class="card box" style="gap:8px"><div class="row"><h3 style="flex:1">Sehemu · Sections</h3><button class="btn sm" id="addsec">＋ Ongeza sehemu · Add section</button></div><p class="hint" style="margin:0">Drag ⠿ or use ↑ ↓ to reorder. Switch a section off to hide it.</p>
+  <div id="secs" style="display:grid;gap:8px">${S.sections.map((s,i)=>{const T=ST[s.type];if(!T)return '';return `<details class="sec" draggable="false" data-si="${i}" data-sid="${esc(s.id)}" ${OPEN===s.id?'open':''}><summary><button class="drag" type="button" draggable="true" aria-label="Drag to reorder" data-drag="${i}">⠿</button><span class="nm">${esc(B(T.label))}</span>${s.on===false?'<span class="pill">Off</span>':''}<span class="sw" title="Show on website"><input type="checkbox" data-on="${i}" ${s.on!==false?'checked':''} aria-label="Show ${esc(L(T.label))}"><i></i></span><button class="btn sm ghost" type="button" data-mv="${i}" data-d="-1" aria-label="Move up" ${i?'':'disabled'}>↑</button><button class="btn sm ghost" type="button" data-mv="${i}" data-d="1" aria-label="Move down" ${i<S.sections.length-1?'':'disabled'}>↓</button></summary>
+   <div class="bd">${T.auto?`<p class="hint" style="margin:0">${esc(B(T.auto))}</p>`:''}<div class="grid2">${T.layouts.length>1?`<div class="f"><label>Mpangilio · Layout</label><select data-p="sections.${i}.layout">${T.layouts.map(l=>`<option ${s.layout===l?'selected':''}>${l}</option>`).join('')}</select></div>`:''}${s.type!=='hero'?`<div class="f"><label>Rangi ya nyuma · Background</label><select data-p="sections.${i}.bg">${[['auto','Automatic'],['light','Light'],['alt','Alternate'],['dark','Dark']].map(([a,b])=>`<option value="${a}" ${s.bg===a?'selected':''}>${b}</option>`).join('')}</select></div>`:''}</div>
+   ${T.fields.map(f=>field(f,'sections.'+i)).join('')}<div class="row" style="justify-content:flex-end">${E.SINGLE.includes(s.type)?'':`<button class="btn sm" data-dupsec="${i}">Duplicate</button>`}<button class="btn sm bad" data-delsec="${i}">Remove section</button></div></div></details>`}).join('')}</div></div>`;
+WIRE.content=P=>{P.querySelectorAll('details.sec').forEach(d=>d.addEventListener('toggle',()=>{if(d.open){OPEN=d.dataset.sid||d.dataset.g;if(d.dataset.sid)push(d.dataset.sid);if(d.dataset.g==='g-open')push(null,true)}}));
+  P.querySelectorAll('[data-on]').forEach(c=>c.onclick=e=>e.stopPropagation());P.querySelectorAll('[data-on]').forEach(c=>c.onchange=()=>{S.sections[+c.dataset.on].on=c.checked;changed();draw()});
+  P.querySelectorAll('[data-mv]').forEach(b=>b.onclick=e=>{e.preventDefault();e.stopPropagation();moveSec(+b.dataset.mv,+b.dataset.mv+(+b.dataset.d))});
+  P.querySelectorAll('[data-delsec]').forEach(b=>b.onclick=()=>{const s=S.sections[+b.dataset.delsec];if(!confirm(`Remove “${L(ST[s.type].label)}” and its content? You can undo this.`))return;S.sections.splice(+b.dataset.delsec,1);changed();draw()});
+  P.querySelectorAll('[data-dupsec]').forEach(b=>b.onclick=()=>{const s=JSON.parse(JSON.stringify(S.sections[+b.dataset.dupsec]));s.id=s.type+'-'+Math.random().toString(36).slice(2,10);S.sections.splice(+b.dataset.dupsec+1,0,s);changed();draw()});
+  const dt=P.querySelector('[data-diets]');if(dt)dt.oninput=()=>{S.rsvp=S.rsvp||{};S.rsvp.diets=dt.value.split('\n').map(s=>s.trim()).filter(Boolean).slice(0,12);changed('type')};
+  $('#addsec').onclick=()=>{const m=modal(`<div class="mh"><h3>Add a section</h3><button class="btn ghost" data-close aria-label="Close">✕</button></div><div style="display:grid;gap:6px">${Object.entries(ST).map(([k,T])=>{const has=S.sections.some(s=>s.type===k);const dis=has&&E.SINGLE.includes(k);return `<button class="btn" data-add="${k}" ${dis?'disabled':''} style="justify-content:space-between">${esc(B(T.label))}<span class="hint">${dis?'already added':''}</span></button>`}).join('')}</div>`);
+    m.el.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const k=b.dataset.add,T=ST[k];const data={};T.fields.forEach(f=>{data[f.k]=f.t==='list'||f.t==='colors'?[]:f.t.startsWith('i18n')?{sw:'',en:''}:''});data.title=Object.assign({},T.label);const s=E.section(k,data);S.sections.push(s);OPEN=s.id;changed();m.close();draw();push(s.id)})};
+  let from=null;P.querySelectorAll('[data-drag]').forEach(h=>{h.addEventListener('dragstart',e=>{from=+h.dataset.drag;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',String(from));h.closest('details').classList.add('dragging')});h.addEventListener('dragend',()=>{P.querySelectorAll('details.sec').forEach(d=>d.classList.remove('dragging','over'))})});
+  P.querySelectorAll('#secs>details').forEach(d=>{d.addEventListener('dragover',e=>{if(from===null)return;e.preventDefault();P.querySelectorAll('details.sec').forEach(x=>x.classList.remove('over'));d.classList.add('over')});d.addEventListener('drop',e=>{e.preventDefault();const to=+d.dataset.si;if(from!==null&&to!==from)moveSec(from,to);from=null})})};
+function moveSec(a,b){if(b<0||b>=S.sections.length)return;const [s]=S.sections.splice(a,1);S.sections.splice(b,0,s);changed();draw();push(s.id)}
+
+/* media manager + picker */
+const kb=n=>n>1048576?(n/1048576).toFixed(1)+' MB':Math.round(n/1024)+' KB';
+const usedIn=id=>JSON.stringify(Object.assign({},S,{private:undefined})).includes(id);
+VIEWS.media=()=>`<div class="card box"><div class="row"><h3 style="flex:1">Picha, video na sauti · Media library</h3><label class="btn pri" style="cursor:pointer">＋ Pakia · Upload<input type="file" id="mup" multiple accept="image/*,audio/*,video/mp4,video/webm" style="display:none"></label></div>
+  <div class="prog" title="${kb(USED)} of ${kb(QUOTA)}"><i style="width:${QUOTA?Math.min(100,USED/QUOTA*100):0}%"></i></div><p class="hint" style="margin:0">${kb(USED)} of ${kb(QUOTA||314572800)} used. Photos are resized on your device before upload (max 2000 px). Limits: photos 6 MB, audio 10 MB, video 20 MB (MP4 or WebM).</p>
+  <div id="upl" style="display:grid;gap:6px"></div>
+  ${MEDIA.length?`<div class="mgrid">${MEDIA.map(m=>`<div class="mi"><div class="tb" style="${m.kind==='image'?`background-image:url('${gw()}/m2/${SITE.id}/${m.id}')`:''}">${m.kind==='image'?'':esc(m.kind)}</div><div class="ft"><span title="${esc(m.name)}" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(m.name||m.kind)}</span><span>${kb(m.size)}</span></div><div class="row" style="padding:0 8px 8px"><span class="pill ${usedIn(m.id)?'ok':''}">${usedIn(m.id)?'in use':'unused'}</span><button class="btn sm bad" data-mdel="${m.id}" aria-label="Delete ${esc(m.name)}">✕</button></div></div>`).join('')}</div>`:'<p class="hint">No files yet.</p>'}</div>`;
+WIRE.media=P=>{$('#mup').onchange=async e=>{const fs=[...e.target.files];e.target.value='';await uploadMany(fs);loadMedia()};
+  P.querySelectorAll('[data-mdel]').forEach(b=>b.onclick=async()=>{const id=b.dataset.mdel;if(!confirm(usedIn(id)?'This file is used on the website. Delete it anyway? It will disappear from those places.':'Delete this file?'))return;try{await api(`/s/${SITE.id}/media/${id}`,{method:'DELETE'});loadMedia()}catch(er){toast('Failed: '+er.message)}})};
+async function shrink(file,max=2000,q=.84){if(!/^image\/(jpeg|png|webp)$/.test(file.type))return file;const url=URL.createObjectURL(file);try{const img=await new Promise((r,j)=>{const im=new Image();im.onload=()=>r(im);im.onerror=j;im.src=url});
+  const sc=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));if(sc===1&&file.size<1.5e6)return file;const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*sc);c.height=Math.round(img.naturalHeight*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  return await new Promise(r=>c.toBlob(b=>r(new File([b],file.name.replace(/\.\w+$/,'')+'.jpg',{type:'image/jpeg'})),'image/jpeg',q))}finally{URL.revokeObjectURL(url)}}
+function uploadOne(file,row){return new Promise(async(res,rej)=>{let f=file;try{f=await shrink(file)}catch(_){}
+  const mime=f.type==='audio/x-m4a'||f.type==='audio/m4a'?'audio/mp4':f.type;const x=new XMLHttpRequest();x.open('POST',`${gw()}/s/${SITE.id}/media?name=${encodeURIComponent(file.name.slice(0,100))}`);
+  Object.entries(hdr()).forEach(([k,v])=>x.setRequestHeader(k,v));x.setRequestHeader('Content-Type',mime);
+  x.upload.onprogress=e=>{if(e.lengthComputable&&row)row.querySelector('i').style.width=(e.loaded/e.total*100)+'%'};
+  x.onload=()=>{let j={};try{j=JSON.parse(x.responseText)}catch(_){}if(x.status===200&&j.ok)res(j);else rej(new Error(j.error==='too_large'?'file too large':j.error==='quota_full'?'storage full':j.error==='bad_type'?'file type not allowed':j.error||'HTTP '+x.status))};
+  x.onerror=()=>rej(new Error('network'));x.send(f)})}
+async function uploadMany(files){const box=$('#upl'),out=[];for(const f of files){let row=null;if(box){row=document.createElement('div');row.innerHTML=`<div class="hint">${esc(f.name)}</div><div class="prog"><i style="width:0"></i></div>`;box.appendChild(row)}
+  try{out.push(await uploadOne(f,row));row&&row.remove()}catch(e){if(row)row.querySelector('.hint').textContent=`${f.name}: ${e.message}`;else toast(`${f.name}: ${e.message}`)}}return out}
+function pickMedia(kind,multi){return new Promise(res=>{const list=()=>MEDIA.filter(m=>kind==='any'||m.kind===kind);let sel=new Set();
+  const m=modal(`<div class="mh"><h3>Chagua · Choose ${esc(kind)}</h3><label class="btn sm pri" style="cursor:pointer">＋ Upload<input type="file" id="pup" ${multi?'multiple':''} accept="${kind==='image'?'image/*':kind==='audio'?'audio/*':kind==='video'?'video/mp4,video/webm':'*/*'}" style="display:none"></label><button class="btn ghost" data-close aria-label="Close">✕</button></div><div id="upl"></div><div class="mgrid" id="pg"></div>${multi?'<div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn pri" id="pok">Add selected</button></div>':''}`,()=>res(null));
+  const g=()=>{m.el.querySelector('#pg').innerHTML=list().map(x=>`<div class="mi ${sel.has(x.id)?'sel':''}"><div class="tb" style="${x.kind==='image'?`background-image:url('${gw()}/m2/${SITE.id}/${x.id}')`:''}">${x.kind==='image'?'':esc(x.name||x.kind)}</div><div class="ft"><span>${esc((x.name||'').slice(0,18))}</span><span>${kb(x.size)}</span></div><button class="pick" data-id="${x.id}" aria-label="Choose ${esc(x.name)}"></button></div>`).join('')||'<p class="hint">Nothing here yet. Upload a file.</p>';
+    m.el.querySelectorAll('.pick').forEach(b=>b.onclick=()=>{if(multi){sel.has(b.dataset.id)?sel.delete(b.dataset.id):sel.add(b.dataset.id);g()}else{res([b.dataset.id]);m.el.remove()}})};g();
+  m.el.querySelector('#pup').onchange=async e=>{const r=await uploadMany([...e.target.files]);await loadMedia();if(!multi&&r[0]){res([r[0].id]);m.el.remove()}else{r.forEach(x=>sel.add(x.id));g()}};
+  const ok=m.el.querySelector('#pok');if(ok)ok.onclick=()=>{res([...sel]);m.el.remove()}})}
+
+/* guests & personal invitations */
+const tok=()=>{const b=crypto.getRandomValues(new Uint8Array(16));return btoa(String.fromCharCode(...b)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const tzPhone=p=>{let d=String(p||'').replace(/\D/g,'');if(d.startsWith('0'))d='255'+d.slice(1);if(d.length===9)d='255'+d;return d};
+const gst=g=>{const l=(STATS&&STATS.links||[]).find(x=>x.token===g.token);if(g.revoked)return ['Revoked','bad'];if(l&&l.rsvp){const y=l.rsvp.responses.filter(r=>r.attending);return y.length?[`Coming · ${Math.max(...y.map(r=>r.count))}`,'ok']:['Declined','bad']}if(l&&l.opens)return [`Opened ${l.opens}×`,'acc'];if(g.sentAt)return ['Sent','warn'];return ['Not sent','']};
+let linkT;function syncLinks(){clearTimeout(linkT);linkT=setTimeout(async()=>{const out=[];(S.private.guests||[]).forEach(g=>{out.push({token:g.token,guest:g.id,first:(g.name||'').split(' ')[0],label:g.label||'',seats:g.seats||1,functions:g.functions||[],revoked:!!g.revoked});(g.oldTokens||[]).forEach(t=>out.push({token:t,guest:g.id,first:'',label:'',seats:1,functions:[],revoked:true}))});
+  try{await api(`/s/${SITE.id}/links`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({links:out})})}catch(e){toast('Links not synced: '+e.message)}},700)}
+function waText(g){const lang=g.lang||(S.lang&&S.lang.default)||'sw',tpl=(S.private.share&&S.private.share[lang])||'{link}';const dt=/^\d{4}-\d{2}-\d{2}$/.test(S.date||'')?new Date(S.date+'T12:00').toLocaleDateString(lang==='en'?'en-GB':'sw-TZ',{day:'numeric',month:'long',year:'numeric'}):'';
+  return tpl.replace(/\{name\}/g,(g.label||g.name||'').split(' ')[0]).replace(/\{couple\}/g,`${S.n1} ${lang==='en'?'&':'na'} ${S.n2}`).replace(/\{date\}/g,dt).replace(/\{link\}/g,shareUrl(g.token))}
+VIEWS.guests=()=>{const G=S.private.guests||[],q=(OPEN&&OPEN.q)||'';const list=G.filter(g=>!q||(g.name+' '+(g.phone||'')).toLowerCase().includes(q.toLowerCase()));
+  return `<div class="card box"><div class="row"><h3 style="flex:1">Wageni na viungo binafsi · Guests & personal links</h3><button class="btn pri" id="gadd">＋ Add guest</button><button class="btn" id="gimp">Import list</button><button class="btn" id="gexp">Export CSV</button><button class="btn" id="grf">Refresh status</button></div>
+  <p class="hint" style="margin:0">Each guest or household gets a private link. Seats limit how many can be confirmed. Guests only see their own invitation; the server checks every RSVP.</p>
+  <div class="row"><input class="inp" id="gq" placeholder="Search guests" value="${esc(q)}" style="max-width:280px" aria-label="Search guests"><span class="hint">${G.length} guests · ${G.filter(g=>g.sentAt).length} sent</span></div>
+  <div class="scroll"><table><thead><tr><th>Guest</th><th>Seats</th><th>Invited to</th><th>Lang</th><th>Status</th><th></th></tr></thead><tbody>${list.map(g=>{const [s,c]=gst(g);const i=G.indexOf(g);return `<tr><td><b>${esc(g.label||g.name)}</b>${g.label?`<div class="hint">${esc(g.name)}</div>`:''}<div class="hint">${esc(g.phone||'')}</div></td><td>${g.seats||1}</td><td>${(g.functions&&g.functions.length?g.functions.map(f=>L(((S.events||[]).find(e=>e.id===f)||{}).name)||f):['All']).map(esc).join(', ')}</td><td>${(g.lang||'').toUpperCase()||'—'}</td><td><span class="pill ${c}">${esc(s)}</span>${g.sentAt?`<div class="hint">sent ${g.sentCount||1}×</div>`:''}</td>
+   <td><div class="row" style="justify-content:flex-end">${g.revoked?`<button class="btn sm" data-gr="${i}">Restore</button>`:`${g.phone?`<button class="btn sm pri" data-gwa="${i}">WhatsApp</button>`:''}<button class="btn sm" data-gsms="${i}">SMS</button><button class="btn sm" data-gcp="${i}">Copy link</button><button class="btn sm" data-gqr="${i}">QR</button>`}<button class="btn sm" data-ged="${i}">Edit</button></div></td></tr>`}).join('')||'<tr><td colspan="6" class="hint">No guests yet.</td></tr>'}</tbody></table></div></div>
+  <div class="card box"><h3>Ujumbe wa mwaliko · Invitation message</h3>${field({k:'private.share',l:{sw:'Ujumbe unaotumwa na kiungo',en:'Message sent with each link'},t:'i18nArea',h:{sw:'{name} jina · {couple} wanandoa · {date} tarehe · {link} kiungo binafsi',en:'{name} guest · {couple} couple · {date} date · {link} personal link'}},'')}</div>`};
+WIRE.guests=P=>{$('#gq').oninput=e=>{OPEN={q:e.target.value};const v=e.target.value;draw();const i=$('#gq');i.focus();i.setSelectionRange(v.length,v.length)};
+  $('#gadd').onclick=()=>editGuest(-1);$('#gimp').onclick=importGuests;$('#grf').onclick=()=>{loadStats();toast('Refreshing…')};
+  $('#gexp').onclick=()=>{const rows=[['Name','Label','Phone','Seats','Functions','Language','Link','Status']].concat((S.private.guests||[]).map(g=>[g.name,g.label||'',g.phone||'',g.seats,(g.functions||[]).join(' '),g.lang||'',shareUrl(g.token),gst(g)[0]]));const csv=rows.map(r=>r.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download=`${SITE.slug}-guests.csv`;a.click()};
+  const G=S.private.guests;const mark=(i,ch)=>{G[i].sentAt=new Date().toISOString();G[i].sentCount=(G[i].sentCount||0)+1;G[i].lastChannel=ch;changed();setTimeout(draw,300)};
+  P.querySelectorAll('[data-gwa]').forEach(b=>b.onclick=()=>{const g=G[+b.dataset.gwa];open(`https://wa.me/${tzPhone(g.phone)}?text=${encodeURIComponent(waText(g))}`,'_blank','noopener');mark(+b.dataset.gwa,'whatsapp')});
+  P.querySelectorAll('[data-gsms]').forEach(b=>b.onclick=()=>{const g=G[+b.dataset.gsms];location.href=`sms:${g.phone?'+'+tzPhone(g.phone):''}?&body=${encodeURIComponent(waText(g))}`;mark(+b.dataset.gsms,'sms')});
+  P.querySelectorAll('[data-gcp]').forEach(b=>b.onclick=async()=>{const g=G[+b.dataset.gcp];try{await navigator.clipboard.writeText(waText(g));toast('Message with link copied')}catch(_){prompt('Copy:',shareUrl(g.token))}mark(+b.dataset.gcp,'copy')});
+  P.querySelectorAll('[data-gqr]').forEach(b=>b.onclick=()=>qr(G[+b.dataset.gqr]));
+  P.querySelectorAll('[data-ged]').forEach(b=>b.onclick=()=>editGuest(+b.dataset.ged));
+  P.querySelectorAll('[data-gr]').forEach(b=>b.onclick=()=>{G[+b.dataset.gr].revoked=false;changed();syncLinks();draw()})};
+function editGuest(i){const G=S.private.guests,g=i>=0?G[i]:{id:'w'+Math.random().toString(36).slice(2,10),name:'',label:'',phone:'',seats:1,functions:[],lang:'',token:tok(),oldTokens:[]};
+  const m=modal(`<div class="mh"><h3>${i>=0?'Edit guest':'Add guest'}</h3><button class="btn ghost" data-close aria-label="Close">✕</button></div>
+  <div class="grid2"><div class="f"><label for="gn">Name</label><input id="gn" value="${esc(g.name)}" autocomplete="off"></div><div class="f"><label for="gl">Name on invitation (e.g. “Familia ya Mushi”)</label><input id="gl" value="${esc(g.label||'')}"></div><div class="f"><label for="gp">Phone</label><input id="gp" value="${esc(g.phone||'')}" inputmode="tel"></div><div class="f"><label for="gs">Seats</label><input id="gs" type="number" min="1" max="50" value="${g.seats||1}"></div></div>
+  <div class="f" style="margin-top:10px"><label for="glang">Invitation language</label><select id="glang"><option value="">Default</option><option value="sw" ${g.lang==='sw'?'selected':''}>Kiswahili</option><option value="en" ${g.lang==='en'?'selected':''}>English</option></select></div>
+  <div class="f" style="margin-top:10px"><span class="lbl">Invited to (none ticked = everything)</span>${(S.events||[]).map(e=>`<label class="row"><input type="checkbox" name="gf" value="${esc(e.id)}" ${(g.functions||[]).includes(e.id)?'checked':''}> ${esc(B(e.name))}</label>`).join('')}</div>
+  ${i>=0?`<p class="hint">Personal link: ${esc(shareUrl(g.token))}</p>`:''}<div class="err" id="ge"></div>
+  <div class="row" style="justify-content:space-between;margin-top:10px"><span class="row">${i>=0&&!g.revoked?'<button class="btn sm" id="gregen">New link</button><button class="btn sm bad" id="grev">Revoke</button>':''}${i>=0?'<button class="btn sm bad" id="gdel">Delete</button>':''}</span><span class="row"><button class="btn" data-close>Cancel</button><button class="btn pri" id="gsave">Save</button></span></div>`);
+  const q=s=>m.el.querySelector(s);
+  q('#gsave').onclick=()=>{const name=q('#gn').value.trim(),seats=parseInt(q('#gs').value,10);if(name.length<2)return q('#ge').textContent='Enter a name.';if(!(seats>=1&&seats<=50))return q('#ge').textContent='Seats must be 1–50.';
+    Object.assign(g,{name,label:q('#gl').value.trim().slice(0,60),phone:q('#gp').value.trim().slice(0,30),seats,lang:q('#glang').value,functions:[...m.el.querySelectorAll('[name=gf]:checked')].map(x=>x.value)});if(i<0)G.push(g);changed();syncLinks();m.close();draw()};
+  if(q('#gregen'))q('#gregen').onclick=()=>{if(!confirm('Make a new link? The old link stops working and you will need to send the new one.'))return;g.oldTokens=[...(g.oldTokens||[]),g.token].slice(-10);g.token=tok();g.sentAt=null;g.sentCount=0;changed();syncLinks();m.close();draw()};
+  if(q('#grev'))q('#grev').onclick=()=>{if(!confirm('Revoke this link? It stops working immediately.'))return;g.revoked=true;changed();syncLinks();m.close();draw()};
+  if(q('#gdel'))q('#gdel').onclick=()=>{if(!confirm('Delete this guest? Their link stops working.'))return;g.revoked=true;g.oldTokens=[...(g.oldTokens||[]),g.token];G.splice(i,1);changed();syncLinksWith(g);m.close();draw()}}
+function syncLinksWith(removed){syncLinks();api(`/s/${SITE.id}/links`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({links:[removed.token,...(removed.oldTokens||[])].map(t=>({token:t,guest:removed.id,first:'',seats:1,functions:[],revoked:true}))})}).catch(()=>{})}
+function importGuests(){const m=modal(`<div class="mh"><h3>Import guests</h3><button class="btn ghost" data-close aria-label="Close">✕</button></div><p class="hint">Paste from a spreadsheet or upload a CSV (e.g. the Guests export from the Harusi app). Columns are matched by name: Name, Phone, Seats / Party / People, Language. One guest per row.</p>
+  <label class="btn sm" style="cursor:pointer;margin:6px 0">Choose CSV<input type="file" id="ic" accept=".csv,text/csv" style="display:none"></label><div class="f"><textarea id="it" rows="8" placeholder="Name,Phone,Seats&#10;Agnes Mushi,0754 210 118,2"></textarea></div><div id="ip" class="hint"></div><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" data-close>Cancel</button><button class="btn pri" id="igo">Import</button></div>`);
+  const q=s=>m.el.querySelector(s);let rows=[];
+  const parse=txt=>{const sep=txt.includes('\t')?'\t':(txt.split('\n')[0].split(';').length>txt.split('\n')[0].split(',').length?';':',');const lines=txt.replace(/\r/g,'').split('\n').filter(l=>l.trim());const cells=l=>{const o=[];let c='',qt=false;for(const ch of l){if(ch==='"'){qt=!qt;continue}if(ch===sep&&!qt){o.push(c);c='';continue}c+=ch}o.push(c);return o.map(s=>s.trim())};
+    const head=cells(lines[0]).map(h=>h.toLowerCase());const hasHead=head.some(h=>/name|jina|phone|simu/.test(h));const ix=k=>head.findIndex(h=>k.test(h));
+    const ni=hasHead?Math.max(0,ix(/^(name|jina|guest)/)):0,pi=hasHead?ix(/phone|simu|tel/):1,si=hasHead?ix(/seat|party|people|idadi|watu/):2,li=hasHead?ix(/lang|lugha/):-1;
+    rows=(hasHead?lines.slice(1):lines).map(cells).map(c=>({name:c[ni]||'',phone:pi>=0?c[pi]||'':'',seats:Math.max(1,Math.min(50,parseInt(si>=0?c[si]:'1',10)||1)),lang:li>=0&&/^(en|sw)/i.test(c[li]||'')?c[li].slice(0,2).toLowerCase():''})).filter(r=>r.name.length>=2);
+    const dup=rows.filter(r=>(S.private.guests||[]).some(g=>g.name.toLowerCase()===r.name.toLowerCase()||(r.phone&&tzPhone(g.phone)===tzPhone(r.phone)))).length;
+    q('#ip').textContent=`${rows.length} guests found${dup?`, ${dup} already in the list will be skipped`:''}.`};
+  q('#it').oninput=()=>parse(q('#it').value);q('#ic').onchange=async e=>{const f=e.target.files[0];if(!f)return;q('#it').value=await f.text();parse(q('#it').value)};
+  q('#igo').onclick=()=>{let n=0;rows.forEach(r=>{if((S.private.guests||[]).some(g=>g.name.toLowerCase()===r.name.toLowerCase()||(r.phone&&tzPhone(g.phone)===tzPhone(r.phone))))return;S.private.guests.push({id:'w'+Math.random().toString(36).slice(2,10),...r,label:'',functions:[],token:tok(),oldTokens:[]});n++});changed();syncLinks();m.close();toast(`${n} guests added`);draw()}}
+async function qr(g){const m=modal(`<div class="mh"><h3>QR · ${esc(g.label||g.name)}</h3><button class="btn ghost" data-close aria-label="Close">✕</button></div><canvas id="qc" width="720" height="820" style="width:100%;max-width:320px;display:block;margin:0 auto;border-radius:10px"></canvas><div class="row" style="justify-content:center;margin-top:12px"><button class="btn pri" id="qd">Download PNG</button></div>`);
+  try{await loadScript('https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js');const q=qrcode(0,'M');q.addData(g?shareUrl(g.token):shareUrl());q.make();const cv=m.el.querySelector('#qc'),x=cv.getContext('2d'),n=q.getModuleCount(),pad=60,cell=(720-pad*2)/n;
+    x.fillStyle='#fff';x.fillRect(0,0,720,820);x.fillStyle='#111';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))x.fillRect(pad+c*cell,pad+r*cell,Math.ceil(cell),Math.ceil(cell));
+    x.textAlign='center';x.fillStyle='#111';x.font='600 30px Georgia,serif';x.fillText(`${S.n1} & ${S.n2}`,360,740);x.font='24px system-ui';x.fillStyle='#555';x.fillText(g?(g.label||g.name):'',360,782);
+    m.el.querySelector('#qd').onclick=()=>cv.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`qr-${(g?g.name:SITE.slug).replace(/[^\w]+/g,'-')}.png`;a.click()})}catch(_){toast('Could not load the QR tool')}}
+function loadScript(src){return new Promise((r,j)=>{if([...document.scripts].some(s=>s.src===src))return r();const s=document.createElement('script');s.src=src;s.onload=r;s.onerror=j;document.head.appendChild(s)})}
+
+/* translations */
+VIEWS.translate=()=>{const fs=E.i18nFields(S).concat(E.i18nFields({private:null,share:S.private.share}).map(f=>({...f,path:'private.'+f.path})));const done=fs.filter(f=>f.sw&&f.en).length,pct=fs.length?Math.round(done/fs.length*100):100,only=OPEN&&OPEN.missing;
+  const label=p=>{const m=p.match(/^sections\.(\d+)\.(.*)$/);if(m){const s=S.sections[+m[1]];return `${L(ST[s.type].label)} › ${m[2].replace(/\.\d+\./g,' › ').replace(/\./g,' › ')}`}return p.replace(/\.(\d+)\./g,(a,b)=>` ${+b+1} › `).replace(/\./g,' › ')};
+  return `<div class="card box"><div class="row"><h3 style="flex:1">Tafsiri · Translations</h3><span class="pill ${pct===100?'ok':'warn'}">${done}/${fs.length} complete · ${pct}%</span><label class="row hint"><input type="checkbox" id="tm" ${only?'checked':''}> Only missing</label></div>
+   <div class="prog"><i style="width:${pct}%"></i></div><p class="hint" style="margin:0">Every visible text has a Kiswahili and an English version. Empty ones fall back to the other language on the website. “Copy” fills the empty side so you can edit it; no automatic translation service is used.</p>
+   <div class="scroll"><table><thead><tr><th style="width:24%">Where</th><th>Kiswahili</th><th>English</th><th></th></tr></thead><tbody>${fs.filter(f=>!only||!(f.sw&&f.en)).map(f=>`<tr><td class="hint">${esc(label(f.path))}</td><td><textarea class="inp" rows="2" data-p="${esc(f.path)}" data-l="sw">${esc(f.sw)}</textarea></td><td><textarea class="inp" rows="2" data-p="${esc(f.path)}" data-l="en">${esc(f.en)}</textarea></td><td>${!f.sw||!f.en?`<button class="btn sm" data-tcp="${esc(f.path)}">Copy</button>`:'<span class="pill ok">✓</span>'}</td></tr>`).join('')}</tbody></table></div></div>`};
+WIRE.translate=P=>{$('#tm').onchange=e=>{OPEN={missing:e.target.checked};draw()};P.querySelectorAll('[data-tcp]').forEach(b=>b.onclick=()=>{const o={...(get(b.dataset.tcp)||{})};if(!o.sw)o.sw=o.en;if(!o.en)o.en=o.sw;setv(b.dataset.tcp,o);changed();draw()})};
+
+/* publishing */
+VIEWS.publish=()=>{const og=SITE.og||{};const st=SITE.status;return `<div class="card box"><h3>Hali · Status</h3>
+  <div class="row">${st==='published'?`<span class="pill ok">Live since ${new Date(SITE.published_at).toLocaleString('en-GB')}</span>`:st==='scheduled'?`<span class="pill acc">Goes live ${new Date(SITE.publish_at).toLocaleString('en-GB')}</span>`:st==='unpublished'?'<span class="pill warn">Unpublished: visitors see “not available”</span>':'<span class="pill">Draft: not visible to anyone yet</span>'}</div>
+  <div class="row"><button class="btn pri" id="ppub">${st==='published'?'Publish latest changes':'Publish now'}</button>${st==='published'||st==='scheduled'?'<button class="btn" id="punp">Unpublish</button>':''}</div>
+  <div class="row"><div class="f" style="flex:1;min-width:200px"><label for="pat">Or schedule publishing</label><input id="pat" type="datetime-local"></div><button class="btn" id="psch" style="align-self:flex-end">Schedule</button></div>
+  ${st==='published'?`<div class="f"><label>Website</label><div class="row"><input class="inp" readonly value="${esc(pubUrl())}" style="flex:1"><button class="btn sm" data-copy="${esc(pubUrl())}">Copy</button></div></div><div class="f"><label>Share link (shows a preview card on WhatsApp)</label><div class="row"><input class="inp" readonly value="${esc(shareUrl())}" style="flex:1"><button class="btn sm" data-copy="${esc(shareUrl())}">Copy</button><button class="btn sm" id="pqr">QR</button></div></div>`:''}</div>
+  <div class="card box"><h3>Anwani · Address</h3><div class="f"><label for="pname">Website name</label><input id="pname" value="${esc(SITE.name)}"></div><div class="f"><label for="pslug">Address</label><div class="row"><input class="inp" id="pslug" value="${esc(SITE.slug)}" style="flex:1" autocomplete="off"><span class="pill" id="pslugst"></span></div><p class="hint">Changing it breaks links already sent. Custom domains: point a domain to GitHub Pages and keep the same address.</p></div><button class="btn" id="psave1">Save address</button></div>
+  <div class="card box"><h3>Faragha · Privacy & search</h3><label class="row" style="justify-content:space-between"><span>Ask search engines not to list this website</span><span class="sw"><input type="checkbox" id="pnoidx" ${SITE.noindex?'checked':''}><i></i></span></label>
+  <div class="f"><label for="ppw">Password protection ${SITE.has_password?'<span class="pill ok">on</span>':''}</label><input id="ppw" type="password" autocomplete="new-password" placeholder="${SITE.has_password?'Type a new one to change':'Leave empty for a public website'}"><p class="hint">Guests opening their personal link get in without the password. Use 4–64 characters.</p></div>
+  <div class="row"><button class="btn" id="psave2">Save privacy</button>${SITE.has_password?'<button class="btn bad" id="pnopw">Remove password</button>':''}</div></div>
+  <div class="card box"><h3>Onyesho la kushiriki · Social preview</h3><div class="f"><label for="ogt">Title</label><input id="ogt" maxlength="90" value="${esc(og.title||'')}" placeholder="${esc(S.n1+' & '+S.n2+' · Harusi')}"></div><div class="f"><label for="ogd">Description</label><input id="ogd" maxlength="200" value="${esc(og.desc||'')}" placeholder="Tunakualika kwenye harusi yetu"></div>
+  ${field({k:'_og.image',l:{sw:'Picha ya onyesho',en:'Preview image'},t:'media',h:{sw:'Isipowekwa, picha kuu inatumika. Haionyeshwi tovuti ikiwa na nenosiri.',en:'Defaults to the hero photo. Not shown for password-protected sites.'}},'')}<button class="btn" id="psave3">Save preview</button></div>`};
+WIRE.publish=P=>{S._og=S._og||{image:(SITE.og||{}).image||''};
+  $('#ppub').onclick=()=>publish();if($('#punp'))$('#punp').onclick=async()=>{if(!confirm('Unpublish? Visitors and guests will see that the site is unavailable until you publish again.'))return;try{await api(`/s/${SITE.id}/unpublish`,{method:'POST'});await refreshSite();toast('Unpublished')}catch(e){toast(e.message)}};
+  $('#psch').onclick=async()=>{const v=$('#pat').value;if(!v)return toast('Choose a date and time');const at=new Date(v).getTime();if(!(at>Date.now()+60e3))return toast('Choose a time in the future');await save();try{await api(`/s/${SITE.id}/publish`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({at})});await refreshSite();toast('Scheduled')}catch(e){toast(e.message)}};
+  if($('#pqr'))$('#pqr').onclick=()=>qr(null);
+  let st;$('#pslug').oninput=e=>{const v=e.target.value.toLowerCase().replace(/[^a-z0-9-]/g,'-');e.target.value=v;clearTimeout(st);$('#pslugst').textContent='…';st=setTimeout(async()=>{try{const j=await api(`/s/${SITE.id}/slug?slug=${encodeURIComponent(v)}`);$('#pslugst').textContent=j.available?'available':'not available';$('#pslugst').className='pill '+(j.available?'ok':'bad')}catch(_){}},350)};
+  const put=async(b,msg)=>{try{await api(`/s/${SITE.id}/settings`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});await refreshSite();toast(msg)}catch(e){toast(e.message==='slug_taken'?'Address taken':e.message==='bad_slug'?'Use 3–40 lowercase letters, numbers, dashes':e.message==='bad_password'?'Password must be 4–64 characters':e.message)}};
+  $('#psave1').onclick=()=>{if($('#pslug').value!==SITE.slug&&!confirm('Change the address? Links already shared with the old address stop working.'))return;put({name:$('#pname').value,slug:$('#pslug').value},'Saved')};
+  $('#psave2').onclick=()=>{const b={noindex:$('#pnoidx').checked};if($('#ppw').value)b.password=$('#ppw').value;put(b,'Privacy saved')};if($('#pnopw'))$('#pnopw').onclick=()=>put({password:null},'Password removed');
+  $('#psave3').onclick=()=>put({og:{title:$('#ogt').value,desc:$('#ogd').value,image:S._og.image}},'Preview saved')};
+async function refreshSite(){const j=await api('/s/'+SITE.id);SITE=j.site;delete S._og;shell();}
+async function publish(){if(!S.n1||!S.n2)return toast('Add the couple names first (Content)');$('#pubnow').disabled=true;try{if(DIRTY)await save();if(DIRTY)throw new Error('could not save draft');await api(`/s/${SITE.id}/publish`,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});syncLinks();await refreshSite();toast('Published — live now · Imechapishwa')}catch(e){toast('Not published: '+e.message);$('#pubnow').disabled=false}}
+
+/* analytics */
+VIEWS.analytics=()=>{if(!STATS)return '<div class="card box"><p class="hint">Loading statistics…</p></div>';const L_=STATS.links.filter(l=>!l.revoked&&(S.private.guests||[]).some(g=>g.token===l.token));const views=STATS.views,tot=views.reduce((a,v)=>a+v.n,0),en=views.filter(v=>v.lang==='en').reduce((a,v)=>a+v.n,0),uniq=STATS.uniques.reduce((a,v)=>a+v.n,0);
+  const opened=L_.filter(l=>l.opens).length,rep=L_.filter(l=>l.rsvp),yes=rep.filter(l=>l.rsvp.responses.some(r=>r.attending)),G=S.private.guests||[],sent=G.filter(g=>g.sentAt&&!g.revoked).length;
+  const days=[];for(let i=29;i>=0;i--){const d=new Date(Date.now()+3*3600e3-i*864e5).toISOString().slice(0,10);days.push([d,views.filter(v=>v.day===d).reduce((a,v)=>a+v.n,0)])}const mx=Math.max(1,...days.map(d=>d[1]));
+  const fn=(S.events||[]).map(e=>{let inv=0,at=0,pp=0,de=0;L_.forEach(l=>{const g=G.find(q=>q.token===l.token);const fs=g&&g.functions&&g.functions.length?g.functions:(S.events||[]).map(q=>q.id);if(!fs.includes(e.id))return;inv++;const r=l.rsvp&&l.rsvp.responses.find(q=>q.fn===e.id);if(r){r.attending?(at++,pp+=r.count):de++}});return [B(e.name),inv,at,pp,de,inv-at-de]});
+  const funnel=[['Links created',L_.length],['Sent',sent],['Opened',opened],['Replied',rep.length],['Coming',yes.length]];
+  return `<div class="kpis"><div class="card kpi"><b>${tot}</b><span>Website visits</span></div><div class="card kpi"><b>${uniq}</b><span>Unique visitors (est.)</span></div><div class="card kpi"><b>${opened}</b><span>Invitations opened</span></div><div class="card kpi"><b>${yes.length}</b><span>Confirmed · ${yes.reduce((a,l)=>a+Math.max(...l.rsvp.responses.filter(r=>r.attending).map(r=>r.count)),0)} people</span></div><div class="card kpi"><b>${rep.length-yes.length}</b><span>Declined</span></div><div class="card kpi"><b>${L_.length-rep.length}</b><span>No reply yet</span></div><div class="card kpi"><b>${STATS.wishes}</b><span>Wishes</span></div></div>
+  <div class="card box"><h3>Visits, last 30 days</h3><div class="bars">${days.map(([d,n])=>`<i style="height:${n/mx*100}%" data-t="${d.slice(5)}: ${n}"></i>`).join('')}</div><p class="hint" style="margin:0">Language: Kiswahili ${tot?Math.round((tot-en)/tot*100):0}% · English ${tot?Math.round(en/tot*100):0}%. Unique visitors are estimated from an anonymous daily code; no IP addresses are stored.</p></div>
+  <div class="card box"><h3>Invitation delivery</h3>${funnel.map(([l,n])=>`<div><div class="row" style="justify-content:space-between"><span>${l}</span><b>${n}</b></div><div class="prog"><i style="width:${L_.length?n/L_.length*100:0}%"></i></div></div>`).join('')}</div>
+  <div class="card box scroll"><h3>RSVP by event</h3><table><thead><tr><th>Event</th><th>Invited</th><th>Coming</th><th>People</th><th>Declined</th><th>No reply</th></tr></thead><tbody>${fn.map(r=>`<tr>${r.map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+  <div class="card box scroll"><h3>Replies</h3><table><thead><tr><th>Guest</th><th>Reply</th><th>Diet / requests</th><th>Message</th></tr></thead><tbody>${rep.map(l=>{const g=G.find(q=>q.token===l.token)||{};return `<tr><td>${esc(g.label||g.name||l.first)}</td><td>${l.rsvp.responses.map(r=>`${esc(L(((S.events||[]).find(e=>e.id===r.fn)||{}).name)||r.fn)}: ${r.attending?r.count:'no'}`).join('<br>')}${l.rsvp.companions&&l.rsvp.companions.length?`<div class="hint">with ${esc(l.rsvp.companions.join(', '))}</div>`:''}</td><td>${esc([l.rsvp.diet,l.rsvp.requests].filter(Boolean).join(' · '))}</td><td>${esc(l.rsvp.message||'')}</td></tr>`}).join('')||'<tr><td colspan="4" class="hint">No replies yet.</td></tr>'}</tbody></table></div>`};
+WIRE.analytics=()=>{};
+
+/* wishes */
+VIEWS.wishes=()=>`<div class="card box"><div class="row"><h3 style="flex:1">Salamu za wageni · Guest wishes</h3><button class="btn sm" id="wr">Refresh</button></div><p class="hint" style="margin:0">New wishes appear on the website straight away. Hide anything unsuitable; it disappears for everyone at once.</p><div id="wl">${WISH?(WISH.length?WISH.map(w=>`<div class="it" style="${w.hidden?'opacity:.55':''}"><div class="ith"><b></b><span class="hint"></span>${w.hidden?`<button class="btn sm" data-wh="${w.id}" data-v="0" style="width:auto">Show</button>`:`<button class="btn sm bad" data-wh="${w.id}" data-v="1" style="width:auto">Hide</button>`}</div><p style="margin:0;white-space:pre-line"></p></div>`).join(''):'<p class="hint">No wishes yet.</p>'):'<p class="hint">Loading…</p>'}</div></div>`;
+WIRE.wishes=P=>{const fill=()=>{if(!WISH)return;P.querySelectorAll('#wl .it').forEach((el,i)=>{const w=WISH[i];el.querySelector('b').textContent=w.name;el.querySelector('.hint').textContent=new Date(w.at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});el.querySelector('p').textContent=w.message})};fill();
+  const ld=async()=>{try{WISH=(await api(`/s/${SITE.id}/wishes`)).wishes}catch(_){WISH=[]}if(TAB==='wishes')draw()};if(!WISH)ld();$('#wr').onclick=()=>{WISH=null;draw()};
+  P.querySelectorAll('[data-wh]').forEach(b=>b.onclick=async()=>{try{await api(`/s/${SITE.id}/wishes/${b.dataset.wh}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({hidden:b.dataset.v==='1'})});const w=WISH.find(x=>String(x.id)===b.dataset.wh);if(w)w.hidden=b.dataset.v==='1'?1:0;draw()}catch(e){toast(e.message)}})};
+VIEWS.wishes.__post=true;
+
+/* ================= generic field events ================= */
+document.addEventListener('input',e=>{const el=e.target;if(!S||!el.dataset||!el.dataset.p||el.type==='checkbox'||el.tagName==='SELECT')return;const p=el.dataset.p;
+  if(p.startsWith('_og.'))return setv(p,el.value);
+  if(el.dataset.l){const cur=get(p);const o=cur&&typeof cur==='object'?{...cur}:{sw:cur||'',en:''};o[el.dataset.l]=el.value;setv(p,o);const tag=el.parentElement.querySelector('b');if(tag)tag.classList.toggle('miss',!el.value)}else setv(p,el.value);changed('type')});
+document.addEventListener('change',e=>{const el=e.target;if(!S||!el.dataset||!el.dataset.p)return;if(el.dataset.bool){setv(el.dataset.p,el.checked);changed();return}if(el.tagName==='SELECT'){setv(el.dataset.p,el.value);changed();if(/\.layout$|\.bg$/.test(el.dataset.p)){const m=el.dataset.p.match(/^sections\.(\d+)/);if(m)push(S.sections[+m[1]].id)}}});
+document.addEventListener('click',async e=>{const b=e.target.closest('button,[data-copy]');if(!b||!S)return;
+  if(b.dataset.copy){try{await navigator.clipboard.writeText(b.dataset.copy);toast('Copied')}catch(_){prompt('Copy:',b.dataset.copy)}return}
+  const a=b.dataset.act;if(!a)return;const p=b.dataset.p,i=+b.dataset.i;
+  if(a==='add'){const key=p.split('.').pop(),def=LISTDEFS[key];const arr=get(p)||[];arr.push(typeof def.add==='function'?def.add():JSON.parse(JSON.stringify(def.add)));setv(p,arr)}
+  else if(a==='del'){if(!b.hasAttribute('data-noconfirm')&&!confirm('Remove this item? You can undo.'))return;get(p).splice(i,1)}
+  else if(a==='up'||a==='down'){const arr=get(p),j=a==='up'?i-1:i+1;[arr[i],arr[j]]=[arr[j],arr[i]]}
+  else if(a==='addc'){const arr=get(p)||[];arr.push(E.design(S).colors.acc);setv(p,arr)}
+  else if(a==='clear'){setv(p,'')}
+  else if(a==='pick'){const r=await pickMedia(b.dataset.kind||'image',false);if(!r)return;if(p.startsWith('_og.')){setv(p,r[0]);draw();return}setv(p,r[0])}
+  else if(a==='bulk'){const r=await pickMedia('image',true);if(!r||!r.length)return;const arr=get(p)||[];r.forEach(id=>arr.push({photo:id,c:{sw:'',en:''}}));setv(p,arr)}
+  else return;
+  if(p.startsWith('_og.'))return draw();changed();draw()});
+
+/* ================= start ================= */
+(async()=>{if(AUTH.admin){try{await api('/sites');sitesView()}catch(_){loginView()}}else if(AUTH.site&&AUTH.key){try{await openSite(AUTH.site)}catch(e){loginView(e.status===401?'Please sign in again':'')}}else loginView()})();
+setInterval(()=>{if(SITE&&!document.hidden&&['overview','guests','analytics'].includes(TAB))loadStats()},60000);
+}
+</script>
+</body>
+</html>
