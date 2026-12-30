@@ -32,6 +32,9 @@
     POST /inv/publish           (app) publish design and guest links
     POST /inv/media             (app) upload a photo or music file
     GET  /inv/stats             (app) visits and RSVPs per link
+    GET  /gb                    couple website guestbook: latest visible wishes (public)
+    POST /gb                    leave a wish {name, message} (public, origin-checked, rate-limited)
+    POST /gb/hide               (app) hide or show a wish {id, hidden}
 */
 
 const KINDS = new Set(['rsvp', 'contribution', 'meeting', 'task', 'announce', 'dayinfo', 'vendor']);
@@ -138,6 +141,17 @@ export default {
       return json({ ok: false, error: 'method_not_allowed' }, 405);
     }
 
+    // ---- Couple website guestbook (public) ----
+    if (url.pathname === '/gb' && (req.method === 'GET' || req.method === 'POST')) {
+      if (!originOk) return json({ ok: false, error: 'origin_not_allowed' }, 403);
+      if (!env.DB) return json({ ok: false, error: 'unavailable' }, 503);
+      await schema(env);
+      try {
+        if (req.method === 'GET') return json(await gbList(env));
+        const [o, st] = await gbAdd(env, req, await req.json().catch(() => ({}))); return json(o, st);
+      } catch (e) { console.log('guestbook error', e && e.stack || e); return json({ ok: false, error: 'server_error' }, 500); }
+    }
+
     // ---- Meta webhook (no app token; protected by Meta's signature) ----
     if (url.pathname === '/webhook') {
       if (req.method === 'GET') {
@@ -167,6 +181,7 @@ export default {
       // invitation admin (no WhatsApp keys needed)
       if (url.pathname === '/inv/publish' && req.method === 'POST') { const [o, st] = await invPublish(env, await req.json()); return json(o, st); }
       if (url.pathname === '/inv/media' && req.method === 'POST') { const [o, st] = await invMedia(env, req, url); return json(o, st); }
+      if (url.pathname === '/gb/hide' && req.method === 'POST') { const b = await req.json().catch(() => ({})); await env.DB.prepare('UPDATE guestbook SET hidden = ? WHERE id = ?').bind(b.hidden ? 1 : 0, Number(b.id) || 0).run(); return json({ ok: true }); }
       if (url.pathname === '/inv/stats' && req.method === 'GET') return json(await invStats(env, url.searchParams.get('event') || 'main'));
       if (url.pathname === '/inbox' && req.method === 'GET') return json(await inbox(env, +(url.searchParams.get('after') || 0)));
       if (!env.WA_TOKEN || !env.WA_PHONE_ID) return json({ ok: false, error: 'WA_TOKEN or WA_PHONE_ID is missing on the gateway.' }, 500);
@@ -223,7 +238,8 @@ async function schema(env) {
     env.DB.prepare('CREATE TABLE IF NOT EXISTS invitations (event_id TEXT PRIMARY KEY, content TEXT, version INTEGER, updated INTEGER)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS invite_links (token TEXT PRIMARY KEY, event_id TEXT, guest_ref TEXT, first TEXT, label TEXT, seats INTEGER, functions TEXT, revoked INTEGER DEFAULT 0, created INTEGER, updated INTEGER)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS rsvps (token TEXT PRIMARY KEY, data TEXT, updated INTEGER, edits INTEGER DEFAULT 0)'),
-    env.DB.prepare('CREATE TABLE IF NOT EXISTS visits (token TEXT PRIMARY KEY, first INTEGER, last INTEGER, count INTEGER DEFAULT 0)')
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS visits (token TEXT PRIMARY KEY, first INTEGER, last INTEGER, count INTEGER DEFAULT 0)'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS guestbook (id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER, name TEXT, message TEXT, who TEXT, hidden INTEGER DEFAULT 0)')
   ]);
   schemaReady = true;
 }
@@ -570,4 +586,34 @@ async function invMedia(env, req, url) {
 async function invStats(env, eventId) {
   const r = await env.DB.prepare('SELECT l.token, l.guest_ref, l.revoked, l.seats, v.first AS vfirst, v.last AS vlast, v.count AS vcount, r.data AS rsvp, r.updated AS rupdated FROM invite_links l LEFT JOIN visits v ON v.token = l.token LEFT JOIN rsvps r ON r.token = l.token WHERE l.event_id = ?').bind(eventId).all();
   return { ok: true, links: (r.results || []).map(x => ({ ...x, rsvp: x.rsvp ? JSON.parse(x.rsvp) : null })) };
+}
+
+
+/* ---------- couple website guestbook ---------- */
+const gbClean = (v, max) => String(v == null ? '' : v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').replace(/\s+\n/g, '\n').trim().slice(0, max);
+async function gbList(env) {
+  const r = await env.DB.prepare('SELECT id, at, name, message FROM guestbook WHERE hidden = 0 ORDER BY id DESC LIMIT 200').all();
+  return { ok: true, wishes: r.results || [] };
+}
+async function gbAdd(env, req, body) {
+  if (body.website) return [{ ok: true }, 200];                       // honeypot field filled by bots
+  const name = gbClean(body.name, 60), message = gbClean(body.message, 600);
+  if (name.length < 2) return [{ ok: false, error: 'name_required' }, 400];
+  if (message.length < 2) return [{ ok: false, error: 'message_required' }, 400];
+  if (/https?:\/\/|www\./i.test(message + name)) return [{ ok: false, error: 'no_links' }, 400];
+  const ip = req.headers.get('CF-Connecting-IP') || '';
+  const who = ip ? await sha256Hex('gb|' + ip) : '';
+  if (who) {
+    const c = await env.DB.prepare('SELECT COUNT(*) AS n FROM guestbook WHERE who = ? AND at > ?').bind(who, now() - 3600000).first();
+    if (c && c.n >= 5) return [{ ok: false, error: 'too_many' }, 429];
+  }
+  const dup = await env.DB.prepare('SELECT id FROM guestbook WHERE name = ? AND message = ?').bind(name, message).first();
+  if (dup) return [{ ok: true, id: dup.id }, 200];
+  const r = await env.DB.prepare('INSERT INTO guestbook (at, name, message, who) VALUES (?,?,?,?)').bind(now(), name, message, who).run();
+  await addEvent(env, { kind: 'guestbook', action: 'wish', name, text: message });
+  return [{ ok: true, id: r.meta && r.meta.last_row_id }, 200];
+}
+async function sha256Hex(t) {
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t));
+  return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 32);
 }
