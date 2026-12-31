@@ -336,13 +336,13 @@ const LISTS=['tasks','guests','contacts','vendors','categories','expenses','inco
 const OBJS=['profile','access','invite'];
 const S={};LISTS.forEach(k=>S[k]=[]);OBJS.forEach(k=>S[k]={});
 const UI={tStat:'Open',tCat:'',tWho:'',tPri:'',tSort:'due',q:'',gR:'All',gSide:'',tl:'week',bud:'overview',msg:'outbox',rep:'budget',folder:'All',dayPreview:false,cSt:'All'};
-let ROLE='Admin';try{ROLE=localStorage.getItem('harusi:role')||'Admin'}catch(e){}
+let ROLE='Admin';try{ROLE=localStorage.getItem('harusi:role')||'Admin';const sc=JSON.parse(localStorage.getItem('harusi:sync')||'{}');if(sc.key&&sc.role)ROLE=sc.role}catch(e){}
 const cap=n=>(window.claude&&typeof window.claude.use==='function')?window.claude.use(n).catch(()=>null):Promise.resolve(null);
 const Store={db:null,mode:'local',timers:{},
   async init(){
     render();
     const db=await cap('db');
-    if(!db){this.mode='local';try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}for(const k of [...LISTS,...OBJS]){try{const v=localStorage.getItem('harusi:'+k);if(v)S[k]=JSON.parse(v)}catch(e){}}render();runReminders();return}
+    if(!db){this.mode='local';try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}for(const k of [...LISTS,...OBJS]){try{const v=localStorage.getItem('harusi:'+k);if(v)S[k]=JSON.parse(v)}catch(e){}}render();runReminders();syncStart();syncFromLink();return}
     this.db=db;this.mode='cloud';
     db.collection('wedding').onSnapshot(snap=>{
       const seen=new Set();snap.docs.forEach(d=>{seen.add(d.id);const v=d.data();if(!v)return;if(LISTS.includes(d.id)&&Array.isArray(v.items))S[d.id]=v.items;else if(OBJS.includes(d.id)&&v.data)S[d.id]=v.data});
@@ -353,7 +353,7 @@ const Store={db:null,mode:'local',timers:{},
     runReminders();
   },
   save(k){
-    if(!this.db){try{localStorage.setItem('harusi:'+k,JSON.stringify(S[k]))}catch(e){}return}
+    if(!this.db){try{localStorage.setItem('harusi:'+k,JSON.stringify(S[k]))}catch(e){}syncQueue(k);return}
     clearTimeout(this.timers[k]);
     this.timers[k]=setTimeout(()=>{
       const body=LISTS.includes(k)?{items:S[k]}:{data:S[k]};
@@ -782,6 +782,20 @@ SCREENS.settings=d=>{const A=access();
   ${sec('Permissions')}<div class="card scroll-x"><table class="t"><thead><tr><th>Section</th>${ROLES.slice(1).map(r=>`<th>${r}</th>`).join('')}</tr></thead><tbody>
    ${MODS.map(m=>`<tr><td>${m[1]}</td>${ROLES.slice(1).map(r=>`<td><input type="checkbox" aria-label="${r} can open ${m[1]}" data-a2="perm" data-r="${r}" data-m="${m[0]}" ${(A[r]||[]).includes(m[0])?'checked':''} ${ROLE!=='Admin'?'disabled':''}></td>`).join('')}</tr>`).join('')}</tbody></table>
    <p class="small muted">Financial sections (Budget, Contributions) are hidden everywhere, including the home screen and reports, for roles without them.</p></div>
+  ${sec('Shiriki · Share with your team')}<div class="card">${(()=>{const c=SYNC.get();
+   if(Store.mode==='cloud')return '<p class="small muted" style="margin:0">This copy is already shared live through Claude. Invite links are for the installed app.</p>';
+   if(!c.key)return `<p class="small muted" style="margin-top:0">Connect other phones and computers to the wedding on this device. Everyone you invite sees the same tasks, guests, budget and program, and changes show up on every device within a few seconds.</p>
+   <div class="form"><div class="fld full"><label for="sy_name">Wedding name</label><input id="sy_name" value="${esc([S.profile.bride,S.profile.groom].filter(Boolean).join(' & ')||'Our wedding')}"></div></div>
+   <div class="btns" style="margin-top:10px"><button class="btn pri sm" data-a="syCreate">${ic('users',15)} Start sharing this wedding</button></div>
+   <div class="form" style="margin-top:14px"><div class="fld full"><label for="sy_join">Got an invite link? Paste it here</label><input id="sy_join" autocomplete="off" placeholder="https://…#join=…"></div></div>
+   <div class="btns" style="margin-top:10px"><button class="btn sm" data-a="syJoin">Join</button></div>`;
+   return `<div class="btns" style="margin-bottom:8px"><span class="pill p-ok">Shared · live</span><span class="pill p-acc">${esc(c.name||'')}</span><span class="pill">${esc(ROLE_LABEL[c.role]||c.role)}</span></div>
+   <p class="small muted" style="margin-top:0">${SY.err?'<span style="color:var(--bad)">Not syncing right now ('+esc(SY.err)+'). Changes are kept on this device and sent when the connection is back.</span>':'Changes sync every few seconds while Harusi is open.'} Files in Documents stay on the device they were added on.</p>
+   ${c.role==='Admin'?`<div class="form"><div class="fld"><label for="sy_role">Invite as</label><select id="sy_role">${ROLES.map(r=>`<option value="${r}" ${r==='Planner'?'selected':''}>${ROLE_LABEL[r]}</option>`).join('')}</select></div><div class="fld"><label for="sy_label">Their name</label><input id="sy_label" placeholder="e.g. Aunt Neema"></div></div>
+   <div class="btns" style="margin-top:10px"><button class="btn pri sm" data-a="syInvite">${ic('plus',15)} Create invite link</button><button class="btn sm" data-a="syPeople">${ic('users',15)} People</button></div>
+   <div id="sy_out" class="small" style="margin-top:10px"></div>
+   <p class="small muted">To use Harusi on your own computer too, invite yourself as Admin and open the link there.</p>`:''}
+   <div class="btns" style="margin-top:6px"><button class="btn sm" data-a="syNow">Sync now</button><button class="btn sm bad" data-a="syLeave">Disconnect this device</button></div>`})()}</div>
   ${sec('WhatsApp')}<div class="card">${(()=>{const c=WACFG.get();return `
    <div class="btns" style="margin-bottom:10px">${waReady()?'<span class="pill p-ok">Connected</span>':'<span class="pill p-warn">Not connected: messages are sent by hand</span>'}</div>
    <div class="form"><div class="fld full"><label for="wa_url">Gateway address (your Cloudflare Worker)</label><input id="wa_url" type="url" placeholder="https://harusi-wa.yourname.workers.dev" value="${esc(c.url||'')}"></div>
@@ -1258,6 +1272,69 @@ const siteReady=()=>{const c=SITECFG.get();return /^[a-z0-9]{12}$/.test(c.id||''
 const siteGw=()=>(WACFG.get().url||'https://harusi-wa.charlievoice14.workers.dev').replace(/\/+$/,'');
 async function siteApi(path,opt={}){const c=SITECFG.get();const r=await fetch(siteGw()+path,{...opt,headers:{...(opt.headers||{}),'X-Site-Key':c.key}});const j=await r.json().catch(()=>({}));if(!r.ok||j.ok===false){const e=new Error(j.error||('HTTP '+r.status));e.status=r.status;throw e}return j}
 const siteTok=()=>{const b=crypto.getRandomValues(new Uint8Array(16));return btoa(String.fromCharCode(...b)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+/* ============ shared wedding sync (installed app): one shared copy for everyone you invite ============ */
+const SYNC={get(){try{return JSON.parse(localStorage.getItem('harusi:sync')||'{}')}catch(e){return{}}},set(v){try{localStorage.setItem('harusi:sync',JSON.stringify(v))}catch(e){}}};
+const syncOn=()=>!!SYNC.get().key&&Store.mode!=='cloud';
+const SY={dirty:new Set(),t:null,busy:false,poll:null,ok:null,err:''};
+async function syncApi(path,opt={},key){const c=SYNC.get();const r=await fetch(siteGw()+path,{...opt,cache:'no-store',headers:{'Content-Type':'application/json',...(opt.headers||{}),'X-Wed-Key':key||c.key}});const j=await r.json().catch(()=>({}));if(!r.ok||j.ok===false){const e=new Error(j.error||('HTTP '+r.status));e.status=r.status;e.body=j;throw e}return j}
+function syncMerge(local,server){
+  if(server==null)return local;if(local==null)return server;
+  if(Array.isArray(local)&&Array.isArray(server)){const m=new Map(server.map(x=>[x&&x.id,x]));local.forEach(x=>{if(x&&x.id!=null)m.set(x.id,x)});return [...m.values()]}
+  if(typeof local==='object'&&typeof server==='object')return {...server,...local};
+  return local;
+}
+function syncKeep(k){try{localStorage.setItem('harusi:'+k,JSON.stringify(S[k]))}catch(e){}}
+function syncQueue(k){if(!syncOn())return;SY.dirty.add(k);clearTimeout(SY.t);SY.t=setTimeout(syncFlush,700)}
+async function syncPushOne(k,tries=0){
+  const c=SYNC.get();c.revs=c.revs||{};
+  try{const j=await syncApi('/wd/doc/'+k,{method:'PUT',body:JSON.stringify({v:S[k],rev:c.revs[k]||0})});const c2=SYNC.get();c2.revs={...(c2.revs||{}),[k]:j.rev};SYNC.set(c2)}
+  catch(e){
+    if(e.status===409&&tries<3){const d=e.body.doc||{};S[k]=syncMerge(S[k],d.v);syncKeep(k);const c2=SYNC.get();c2.revs={...(c2.revs||{}),[k]:d.rev||0};SYNC.set(c2);return syncPushOne(k,tries+1)}
+    if(e.status===403){SY.dirty.delete(k);return}
+    throw e;
+  }
+}
+async function syncFlush(){
+  if(!syncOn()||SY.busy)return;SY.busy=true;
+  try{for(const k of [...SY.dirty]){SY.dirty.delete(k);try{await syncPushOne(k)}catch(e){SY.dirty.add(k);throw e}}SY.ok=Date.now();SY.err=''}
+  catch(e){SY.err=e.message;if(e.status===401)syncLost();else{clearTimeout(SY.t);SY.t=setTimeout(syncFlush,5000)}}
+  finally{SY.busy=false}
+}
+async function syncPull(){
+  if(!syncOn())return;
+  const c=SYNC.get();
+  try{const j=await syncApi('/wd/pull?since='+(c.since||0));let changed=false;const c2=SYNC.get();c2.revs=c2.revs||{};
+    for(const d of j.docs){if(!LISTS.includes(d.k)&&!OBJS.includes(d.k))continue;if(SY.dirty.has(d.k))continue;
+      if((c2.revs[d.k]||0)>=d.rev)continue;S[d.k]=d.v==null?(LISTS.includes(d.k)?[]:{}):d.v;c2.revs[d.k]=d.rev;syncKeep(d.k);changed=true}
+    c2.since=Math.max(c2.since||0,j.now||0);SYNC.set(c2);SY.ok=Date.now();SY.err='';
+    if(changed){const a=document.activeElement;if(!(a&&a.closest&&a.closest('#main,#ovl')&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))render()}
+  }catch(e){SY.err=e.message;if(e.status===401)syncLost()}
+}
+function syncLost(){const c=SYNC.get();if(!c.key)return;SYNC.set({});clearInterval(SY.poll);if(c.role!=='Admin'){LISTS.forEach(k=>{S[k]=[];syncKeep(k)});OBJS.forEach(k=>{S[k]={};syncKeep(k)})}ROLE='Admin';try{localStorage.setItem('harusi:role','Admin')}catch(e){}toast('This device was removed from the shared wedding');render()}
+function syncStart(){clearInterval(SY.poll);if(!syncOn())return;const c=SYNC.get();if(c.role)ROLE=c.role;syncPull();SY.poll=setInterval(()=>{if(document.visibilityState==='visible'){syncPull();if(SY.dirty.size)syncFlush()}},4000)}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&syncOn()){syncPull();if(SY.dirty.size)syncFlush()}});
+async function syncUploadAll(){for(const k of [...LISTS,...OBJS])SY.dirty.add(k);await syncFlush();if(SY.dirty.size)throw new Error(SY.err||'upload failed')}
+async function syncCreate(name){
+  const j=await syncApi('/wd',{method:'POST',body:JSON.stringify({name})},'x'.repeat(24));
+  SYNC.set({key:j.key,wed:j.wed,role:'Admin',name:j.name,since:0,revs:{}});ROLE='Admin';
+  await syncUploadAll();syncStart();
+}
+const syncKeyFrom=v=>{v=String(v||'').trim();const m=v.match(/join=([A-Za-z0-9_-]{20,64})/);return m?m[1]:(/^[A-Za-z0-9_-]{20,64}$/.test(v)?v:'')};
+async function syncJoin(key,ask=true){
+  const me=await syncApi('/wd/me',{},key);
+  if(ask&&!confirm(`Join “${me.name}” as ${ROLE_LABEL[me.role]||me.role}?\n\nHarusi on this device will show the shared wedding. What is on this device now will be replaced, so download a backup first if you need it.`))return false;
+  SYNC.set({key,wed:me.wed,role:me.role,name:me.name,since:0,revs:{}});
+  LISTS.forEach(k=>{S[k]=[];syncKeep(k)});OBJS.forEach(k=>{S[k]={};syncKeep(k)});
+  ROLE=me.role;try{localStorage.setItem('harusi:role',me.role)}catch(e){}
+  await syncPull();syncStart();ROUTE=can('home')?'home':(ALL.find(can)||'rsvp');render();toast('Connected to '+me.name);return true;
+}
+async function syncFromLink(){
+  const k=syncKeyFrom(location.hash);if(!k)return;
+  try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+  if(SYNC.get().key===k)return;
+  try{await syncJoin(k)}catch(e){toast(e.status===401?'This invite link no longer works. Ask for a new one.':'Could not join: '+e.message)}
+}
+const inviteLink=key=>location.origin+location.pathname.replace(/index\.html$/,'')+'#join='+key;
 /* push Harusi guests into the website's guest list (guest ids are kept, so RSVPs come back to the same records) */
 async function siteSendGuests(){if(!siteReady())return toast('Add the website ID and password first');toast('Sending guests…');
   try{const j=await siteApi('/s/'+SITECFG.get().id);const c=j.draft||{};c.private=c.private||{guests:[]};c.private.guests=c.private.guests||[];let added=0,updated=0;
@@ -1498,6 +1575,16 @@ const A={
    catch(e){$('#cv_e').textContent='Could not reach the WhatsApp gateway.';if(b)b.disabled=false}},
  waConvAnnounce:d=>{const c=S.contacts.find(x=>x.phone&&tzPhone(x.phone)===d.p),g=!c&&S.guests.find(x=>x.phone&&tzPhone(x.phone)===d.p);
    if(!c&&!g)return toast('Add this number as a contact or guest first');close();compose({kind:'announce',ids:[c?'c:'+c.id:'g:'+g.id]})},
+ syCreate:async()=>{const n=$('#sy_name').value.trim()||'Our wedding';toast('Starting…');try{await syncCreate(n);render();toast('Sharing is on. Now create invite links.')}catch(e){SYNC.set({});toast('Could not start sharing: '+e.message)}},
+ syJoin:async()=>{const k=syncKeyFrom($('#sy_join').value);if(!k)return toast('Paste the whole invite link');try{await syncJoin(k)}catch(e){toast(e.status===401?'This invite link no longer works. Ask for a new one.':'Could not join: '+e.message)}},
+ syInvite:async()=>{const role=$('#sy_role').value,label=$('#sy_label').value.trim();try{const j=await syncApi('/wd/invite',{method:'POST',body:JSON.stringify({role,label})});const link=inviteLink(j.key);const who=label||ROLE_LABEL[role];
+   const msg=`Habari${label?' '+label:''}! Join our wedding planning on Harusi (${ROLE_LABEL[role]}). Open this link on your phone or computer:\n${link}`;
+   $('#sy_out').innerHTML=`<div class="b" style="margin-bottom:6px">Invite for ${esc(who)} · ${esc(ROLE_LABEL[role])}</div><input class="inp" readonly value="${esc(link)}" onclick="this.select()"><div class="btns" style="margin-top:8px"><button class="btn sm pri" id="sy_copy">Copy link</button><a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}">${ic('send',15)} Send on WhatsApp</a></div><p class="small muted">Anyone with this link joins as ${esc(ROLE_LABEL[role])}, so send it only to ${esc(who)}. You can remove them any time under People.</p>`;
+   $('#sy_copy').onclick=async()=>{try{await navigator.clipboard.writeText(link);toast('Link copied')}catch(e){toast('Select the link and copy it')}}}catch(e){toast('Could not create invite: '+e.message)}},
+ syPeople:async()=>{try{const j=await syncApi('/wd/members');$('#sy_out').innerHTML=`<div class="b" style="margin-bottom:6px">People on this wedding</div>`+j.members.map(m=>`<div class="att"><div style="flex:1"><div class="b">${esc(m.label||'Unnamed')}${m.id===j.me?' (this device)':''}</div><div class="small muted">${esc(ROLE_LABEL[m.role]||m.role)} · ${m.seen?'last seen '+new Date(m.seen).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'link not opened yet'}</div></div>${m.id===j.me?'':`<button class="btn sm bad" data-a="syRemove" data-id="${m.id}">Remove</button>`}</div>`).join('')}catch(e){toast('Could not load people: '+e.message)}},
+ syRemove:async d=>{if(!confirm('Remove this person? Their link stops working straight away.'))return;try{await syncApi('/wd/members/'+d.id,{method:'DELETE'});toast('Removed');A.syPeople()}catch(e){toast('Could not remove: '+e.message)}},
+ syNow:async()=>{await syncFlush();await syncPull();render();toast(SY.err?'Not synced: '+SY.err:'Up to date')},
+ syLeave:()=>{if(!confirm('Disconnect this device from the shared wedding? The data stays on this device but stops syncing.'))return;clearInterval(SY.poll);SYNC.set({});ROLE='Admin';try{localStorage.setItem('harusi:role','Admin')}catch(e){}render();toast('Disconnected')},
  wsSave:()=>{const id=$('#ws_id').value.trim().toLowerCase(),k=$('#ws_key').value.trim(),c=SITECFG.get();if(id&&!/^[a-z0-9]{12}$/.test(id))return toast('Website ID is 12 letters and numbers');SITECFG.set({...c,id,key:k||c.key,after:c.id===id?c.after:0});render();toast('Saved');if(siteReady())sitePoll(true)},
  wsSend:()=>siteSendGuests(),
  wsPoll:()=>sitePoll(true),
@@ -1631,7 +1718,7 @@ document.addEventListener('change',ev=>{const t=ev.target;
   if(t.dataset.a2==='invContact'){const c=INV().content,p=find('contacts',t.dataset.id);c.contacts=(c.contacts||[]).filter(x=>x.ref!==t.dataset.id);if(t.checked&&p)c.contacts.push({ref:p.id,name:p.name,role:p.role||'',phone:p.phone||''});invSave();invPush();return}
   if(t.dataset.set){UI[t.dataset.set]=t.value;render()}
   const a=t.dataset.a2;
-  if(a==='setRole'){ROLE=t.value;try{localStorage.setItem('harusi:role',ROLE)}catch(e){}render();toast('Viewing as '+ROLE_LABEL[ROLE])}
+  if(a==='setRole'){if(SYNC.get().key&&SYNC.get().role!=='Admin'){t.value=ROLE;return toast('Your role is set by the wedding owner')}ROLE=t.value;try{localStorage.setItem('harusi:role',ROLE)}catch(e){}render();toast('Viewing as '+ROLE_LABEL[ROLE])}
   if(a==='perm'){const A2=JSON.parse(JSON.stringify(access()));const L=new Set(A2[t.dataset.r]||[]);t.checked?L.add(t.dataset.m):L.delete(t.dataset.m);A2[t.dataset.r]=[...L];S.access=A2;Store.save('access')}
   if(a==='setBudget'){S.profile={...S.profile,totalBudget:Math.max(0,+t.value||0)};Store.save('profile');audit('Edited','categories','Total budget',money(t.value));render()}
   if(a==='msgStatus'){const m=find('messages',t.dataset.id);m.status=t.value;Store.save('messages');render()}});

@@ -115,6 +115,7 @@ const WORDS = {
 let schemaReady = false;
 
 import { sitesRoute } from './sites.js';
+import { syncRoute } from './sync.js';
 
 export default {
   async fetch(req, env) {
@@ -125,7 +126,7 @@ export default {
     const cors = {
       'Access-Control-Allow-Origin': origin && originOk ? origin : (allowed[0] || '*'),
       'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
-      'Access-Control-Allow-Headers': 'Content-Type, X-App-Token, X-Site-Key, X-Site-Pass',
+      'Access-Control-Allow-Headers': 'Content-Type, X-App-Token, X-Site-Key, X-Site-Pass, X-Wed-Key',
       'Access-Control-Max-Age': '86400',
       'Vary': 'Origin'
     };
@@ -133,6 +134,10 @@ export default {
 
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
     if (url.pathname === '/' && req.method === 'GET') return json({ ok: true, service: 'Harusi WhatsApp gateway' });
+
+    // ---- Shared wedding sync for the app: see sync.js ----
+    try { const yr = await syncRoute(req, env, url, json, originOk); if (yr) return yr; }
+    catch (e) { console.log('sync error', e && e.stack || e); return json({ ok: false, error: 'server_error' }, 500); }
 
     // ---- Wedding Website Builder (multi-couple): see sites.js ----
     try { const sr = await sitesRoute(req, env, url, json, originOk); if (sr) return sr; }
