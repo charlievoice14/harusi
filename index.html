@@ -51,7 +51,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 :focus-visible{outline:2px solid var(--acc-2);outline-offset:2px}
 .shell{display:flex;max-width:1180px;margin:0 auto}
 .rail{display:none}
-main{flex:1;min-width:0;padding:14px 16px 120px}
+main{flex:1;min-width:0;padding:14px 16px calc(170px + env(safe-area-inset-bottom,0px))}
 .top{display:flex;align-items:center;gap:10px;margin:6px 0 16px}
 .top h1{font-size:26px;margin:0;font-weight:500;letter-spacing:-.01em}.accent{color:var(--link)}
 .top .sub{color:var(--mut);font-size:13px}
@@ -1744,7 +1744,7 @@ Store.init();
 /* bottom menu stays put: on phones the page scrolls inside the app frame, not the window */
 @media (max-width:899px){
   html,body{height:100%;overflow:hidden}
-  .shell{height:100%;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+  .shell{height:100%;overflow-y:auto;overflow-x:hidden;align-items:flex-start;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 }
 .nav{left:0;right:0;margin-left:auto;margin-right:auto;width:max-content;transform:translate3d(0,0,0);will-change:transform;contain:layout;isolation:isolate;
   background:color-mix(in srgb,var(--nav) 70%,transparent);backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%);
