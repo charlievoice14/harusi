@@ -1652,5 +1652,82 @@ ROUTE=(location.hash||'').slice(1)||'home';if(!MODNAME[ROUTE])ROUTE='home';
 Store.init();
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
+<style id="nav-glass">
+/* bottom menu stays put: on phones the page scrolls inside the app frame, not the window */
+@media (max-width:899px){
+  html,body{height:100%;overflow:hidden}
+  .shell{height:100%;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+}
+.nav{left:0;right:0;margin-left:auto;margin-right:auto;width:max-content;transform:translate3d(0,0,0);will-change:transform;contain:layout;isolation:isolate;
+  background:color-mix(in srgb,var(--nav) 70%,transparent);backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%);
+  box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 0 rgba(255,255,255,.08)}
+.nav button{position:relative;z-index:1;transition:transform .18s ease,color .3s ease;-webkit-tap-highlight-color:transparent}
+.nav button.on{background:none;color:var(--chip-on-tx)}
+.nav button:active{transform:scale(.86)}
+.nav .glass{position:absolute;left:0;top:0;width:50px;height:50px;border-radius:50%;z-index:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.42),rgba(255,255,255,.06)),var(--chip-on);
+  border:1px solid rgba(255,255,255,.5);backdrop-filter:blur(10px) saturate(160%);-webkit-backdrop-filter:blur(10px) saturate(160%);
+  box-shadow:0 6px 18px var(--acc-glow),inset 0 1px 1px rgba(255,255,255,.7),inset 0 -6px 12px rgba(0,0,0,.12);
+  transition:transform .5s cubic-bezier(.3,1.35,.45,1),opacity .2s}
+.nav .glass::after{content:"";position:absolute;inset:3px 8px auto;height:40%;border-radius:50%;background:linear-gradient(180deg,rgba(255,255,255,.6),transparent)}
+.nav .glass.go{animation:liquid .5s cubic-bezier(.3,1.2,.5,1)}
+@keyframes liquid{0%{scale:1}35%{scale:1.32 .84}70%{scale:.94 1.06}100%{scale:1}}
+.nav .ripple{position:absolute;border-radius:50%;pointer-events:none;z-index:0;background:radial-gradient(circle,rgba(255,255,255,.55),rgba(255,255,255,0) 70%);animation:rip .55s ease-out forwards}
+@keyframes rip{from{transform:scale(.2);opacity:1}to{transform:scale(1.6);opacity:0}}
+main.glass-in{animation:glassIn .38s cubic-bezier(.2,.8,.2,1)}
+@keyframes glassIn{from{opacity:.15;filter:blur(14px) saturate(160%);transform:scale(.985)}60%{filter:blur(2px)}to{opacity:1;filter:none;transform:none}}
+@media (prefers-reduced-motion:reduce){.nav .glass{transition:none}.nav .glass.go,main.glass-in,.nav .ripple{animation:none}}
+</style>
+<script>
+(function(){
+  const nav=document.getElementById('nav'),main=document.getElementById('main'),shell=document.querySelector('.shell');
+  if(!nav||!main)return;
+  /* page jumps to top inside the app frame too */
+  const st=window.scrollTo.bind(window);
+  window.scrollTo=function(){st.apply(null,arguments);try{shell&&shell.scrollTo.apply(shell,arguments)}catch(e){}};
+  /* keep the menu's buttons in place; only move the glass marker */
+  const glass=document.createElement('span');glass.className='glass';glass.setAttribute('aria-hidden','true');
+  const desc=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');
+  let placed=false;
+  function place(anim){
+    const on=nav.querySelector('button.on');
+    if(!on){glass.style.opacity='0';return}
+    glass.style.opacity='1';
+    const x=on.offsetLeft,y=on.offsetTop;
+    if(!placed){glass.style.transition='none';glass.style.transform=`translate(${x}px,${y}px)`;glass.offsetWidth;glass.style.transition='';placed=true;return}
+    const prev=glass.style.transform,next=`translate(${x}px,${y}px)`;
+    if(prev!==next){glass.style.transform=next;if(anim){glass.classList.remove('go');glass.offsetWidth;glass.classList.add('go')}}
+  }
+  Object.defineProperty(nav,'innerHTML',{configurable:true,get(){return desc.get.call(this)},set(html){
+    const t=document.createElement('template');desc.set.call(t,html);
+    const nb=[...t.content.querySelectorAll('button')],ob=[...nav.querySelectorAll('button')];
+    const key=b=>(b.dataset.a||'')+'|'+(b.dataset.to||'');
+    if(ob.length===nb.length&&ob.every((b,i)=>key(b)===key(nb[i]))){
+      ob.forEach((b,i)=>{b.className=nb[i].className;b.setAttribute('aria-label',nb[i].getAttribute('aria-label')||'')});
+    }else{
+      nav.replaceChildren(glass,...t.content.childNodes);
+    }
+    if(glass.parentNode!==nav)nav.prepend(glass);
+    ob.length?place(true):requestAnimationFrame(()=>place(false));
+  }});
+  nav.addEventListener('pointerdown',e=>{
+    const b=e.target.closest('button');if(!b)return;
+    const r=document.createElement('span');r.className='ripple';
+    r.style.cssText=`left:${b.offsetLeft}px;top:${b.offsetTop}px;width:${b.offsetWidth}px;height:${b.offsetHeight}px`;
+    nav.appendChild(r);setTimeout(()=>r.remove(),600);
+  });
+  addEventListener('resize',()=>place(false));
+  /* frosted-glass fade when the page changes */
+  let last=null;
+  new MutationObserver(()=>{
+    let r;try{r=ROUTE}catch(e){}
+    if(r===last)return;
+    if(last!==null){main.classList.remove('glass-in');void main.offsetWidth;main.classList.add('glass-in')}
+    last=r;
+  }).observe(main,{childList:true});
+  main.addEventListener('animationend',e=>{if(e.target===main)main.classList.remove('glass-in')});
+  if(nav.children.length){const h=desc.get.call(nav);nav.innerHTML=h}
+})();
+</script>
 </body>
 </html>
