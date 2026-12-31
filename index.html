@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -244,6 +244,14 @@ table.t th{color:var(--mut);font-weight:600}
 .bub.in{background:var(--card-hi);border:1px solid var(--line);border-bottom-left-radius:4px}
 .bub.out{margin-left:auto;background:linear-gradient(180deg,#22935c,#177048);color:#fff;border-bottom-right-radius:4px}
 @media print{.nav,.rail,.fab,.top .ibtn{display:none}body{background:#fff;color:#000}}
+</style>
+<style id="mobile-guard">
+/* phone fixes: no zoom when a box is tapped, no sideways sliding, no scroll bars */
+html{overflow-x:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior-x:none}
+body{overflow-x:clip;max-width:100%;overscroll-behavior-x:none}
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),select,textarea,[contenteditable=true]{font-size:16px!important}
+*{scrollbar-width:none;-ms-overflow-style:none}
+*::-webkit-scrollbar{display:none;width:0;height:0;background:transparent}
 </style>
 </head>
 <body>

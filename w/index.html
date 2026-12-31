@@ -2,7 +2,7 @@
 <html lang="sw">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Harusi</title>
 <meta name="description" content="Wedding website · Tovuti ya harusi">
 <meta name="theme-color" content="#0f1a3a">
@@ -65,9 +65,16 @@ body[data-tpl=blacktie] .h2,body[data-tpl=blacktie] .h1{letter-spacing:-.01em}
 body[data-tpl=editorial] .h2,body[data-tpl=editorial] .h1{text-transform:uppercase;letter-spacing:.06em;font-weight:300}
 body[data-tpl=african] .h2 em,body[data-tpl=african] .h1 em{color:var(--acc)}
 </style>
+<style id="mobile-guard">
+/* phone fixes: no zoom when a box is tapped, no sideways sliding, no scroll bars */
+html{overflow-x:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior-x:none}
+body{overflow-x:clip;max-width:100%;overscroll-behavior-x:none}
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),select,textarea,[contenteditable=true]{font-size:16px!important}
+*{scrollbar-width:none;-ms-overflow-style:none}
+*::-webkit-scrollbar{display:none;width:0;height:0;background:transparent}
+</style>
 </head>
 <body data-tpl="royal" data-anim="full">
-<div id="bar" aria-hidden="true"></div>
 
 <style>
 /* opening experience */
@@ -387,7 +394,7 @@ $('#share').onclick=()=>{const link=`${GW}/p/${SLUG}`;const txt=t('shareTxt').re
 let io;function observe(){const els=document.querySelectorAll('.rv:not(.in),.wipe:not(.in),.hero:not(.in)');if(!('IntersectionObserver' in window)||RM||(D&&D.anim==='none')||PREVIEW&&!INLINE&&false){els.forEach(e=>e.classList.add('in'));return}
   io=io||new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){(e.target.__w||[e.target]).forEach(n=>n.classList.add('in'));e.target.__w=null;io.unobserve(e.target)}}),{threshold:.08,rootMargin:'0px 0px -5% 0px'});
   els.forEach(el=>{if(el.classList.contains('wipe')){const pa=el.parentElement;(pa.__w=pa.__w||[]).push(el);io.observe(pa)}else io.observe(el)})}
-let raf=0;addEventListener('scroll',()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const h=document.documentElement;$('#bar').style.transform=`scaleX(${scrollY/Math.max(1,h.scrollHeight-innerHeight)})`;$('#nav').classList.toggle('solid',scrollY>40);
+let raf=0;addEventListener('scroll',()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const h=document.documentElement;$('#nav').classList.toggle('solid',scrollY>40);
   const hm=document.querySelector('.hero .hm');if(hm&&!RM&&D&&D.anim==='full'&&scrollY<innerHeight)hm.style.transform=`translateY(${scrollY*.28}px)`;
   let cur='';document.querySelectorAll('main section[id]').forEach(s=>{if(s.getBoundingClientRect().top<innerHeight*.4)cur=s.id});document.querySelectorAll('#links a').forEach(a=>a.classList.toggle('on',a.dataset.s===cur))})},{passive:true});
 

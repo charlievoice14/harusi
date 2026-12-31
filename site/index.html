@@ -2,7 +2,7 @@
 <html lang="sw">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Harusi yetu · Our wedding</title>
 <meta name="description" content="Our story, photos and wedding day details · Hadithi yetu, picha na ratiba ya harusi.">
 <meta name="theme-color" content="#15130f">
@@ -51,9 +51,16 @@ section{position:relative;padding:96px 0;overflow:clip}
 #bar{position:fixed;left:0;top:0;height:2px;width:100%;background:var(--acc);transform-origin:0 50%;transform:scaleX(0);z-index:60}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}.wipe{clip-path:none}.ln>span{transform:none}}
 </style>
+<style id="mobile-guard">
+/* phone fixes: no zoom when a box is tapped, no sideways sliding, no scroll bars */
+html{overflow-x:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior-x:none}
+body{overflow-x:clip;max-width:100%;overscroll-behavior-x:none}
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),select,textarea,[contenteditable=true]{font-size:16px!important}
+*{scrollbar-width:none;-ms-overflow-style:none}
+*::-webkit-scrollbar{display:none;width:0;height:0;background:transparent}
+</style>
 </head>
 <body>
-<div id="bar" aria-hidden="true"></div>
 
 <style>
 #intro{position:fixed;inset:0;z-index:100;background:var(--dark);display:grid;place-items:center;color:var(--ond);transition:transform 1.1s var(--ease) .15s}
@@ -467,8 +474,7 @@ document.addEventListener('click',async e=>{
   const c=e.target.closest('[data-copy]');if(c){try{await navigator.clipboard.writeText(c.dataset.copy);toast(t('copied'))}catch(_){toast(c.dataset.copy)}}});
 $('#lang').onclick=()=>{LANG=LANG==='sw'?'en':'sw';try{localStorage.setItem('site:lang',LANG)}catch(e){}document.querySelectorAll('.in').forEach(e=>e.classList.remove('in'));render()};
 /* scroll: progress bar, nav background, hero parallax, active link */
-let raf=0;const onScroll=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const h=document.documentElement,p=scrollY/Math.max(1,h.scrollHeight-innerHeight);
-  $('#bar').style.transform=`scaleX(${p})`;$('#nav').classList.toggle('solid',scrollY>40);
+let raf=0;const onScroll=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;$('#nav').classList.toggle('solid',scrollY>40);
   if(!RM){const b=$('#hbg');if(b&&scrollY<innerHeight*1.2)b.style.transform=`translateY(${scrollY*.3}px)`}
   let cur='';document.querySelectorAll('section[id],#wishes').forEach(s=>{if(s.offsetParent!==null&&s.getBoundingClientRect().top<innerHeight*.4)cur=s.id});
   document.querySelectorAll('#links a').forEach(a=>a.classList.toggle('on',a.dataset.s===cur))})};
